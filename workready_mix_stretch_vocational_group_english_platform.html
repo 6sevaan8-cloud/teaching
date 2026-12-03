@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkReady Mix &amp; Stretch — Vocational Group English Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .clue-blur {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.22s ease;
+    }
+    .clue-revealed {
+      filter: blur(0);
+      transition: filter 0.22s ease;
+    }
+    @keyframes subtleHighlight {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.01); }
+    }
+    .twist-active-card {
+      animation: subtleHighlight 3s ease-in-out infinite;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-950">
+
+  <!-- Top Platform Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-700 to-slate-800 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">WorkReady English</h1>
+            <span id="active-level-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 shrink-0">A2–B1</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate max-w-[200px] xl:max-w-[260px]"><span id="active-cohort-badge" class="font-medium text-slate-600">Vocational Cohort</span> • <span id="active-lesson-subtitle">Sorting Out Next Week's Shift Rota</span></p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full" aria-label="Primary Views">
+        <button type="button" data-action="switch-view" data-view="studio" id="tab-studio" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-teal-800 shadow-sm">
+          Live Studio
+        </button>
+        <button type="button" data-action="switch-view" data-view="mixer" id="tab-mixer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          Smart Mixer
+        </button>
+        <button type="button" data-action="switch-view" data-view="library" id="tab-library" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          Course Library
+        </button>
+        <button type="button" data-action="switch-view" data-view="templates" id="tab-templates" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          Templates &amp; Upload
+        </button>
+        <button type="button" data-action="switch-view" data-view="report" id="tab-report" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          Equity &amp; Report
+        </button>
+      </nav>
+
+      <!-- Global Timer & Sound Bar -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-mono font-bold shadow-sm">
+          <span id="global-timer-display">05:00</span>
+          <button type="button" data-action="toggle-timer" id="btn-timer-toggle" class="ml-1 px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white font-sans text-xs font-semibold transition">
+            Start
+          </button>
+          <button type="button" data-action="reset-timer" id="btn-timer-reset" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-sans text-xs transition" title="Reset stage timer">
+            Reset
+          </button>
+        </div>
+        <button type="button" data-action="toggle-sound" id="btn-sound-toggle" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition" title="Toggle audio chimes">
+          <span id="sound-icon-label" class="text-xs font-semibold">Sound On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Status Strip: Group Mixing & Anti-Early-Stop Meters -->
+  <div class="bg-slate-900 text-slate-100 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-slate-300 font-medium">Peer Mixing:</span>
+          <span id="header-mix-score" class="font-bold text-white">0% Fresh Pairs</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="text-slate-300 font-medium">Speaking Balance:</span>
+          <span id="header-equity-score" class="font-bold text-white">0 / 24 Turns</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-teal-400"></span>
+          <span class="text-slate-300 font-medium">Everyday Upgrades:</span>
+          <span id="header-stretch-count" class="font-bold text-white">0 Used</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-action="switch-view" data-view="templates" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 font-semibold transition">
+          Upload Course / Roster
+        </button>
+        <button type="button" data-action="quick-remix" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold transition">
+          Shuffle Comfort Zones
+        </button>
+        <button type="button" data-action="trigger-random-twist" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">
+          Add Follow-Up Update
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Active Follow-Up Workplace Update Banner (Hidden until triggered) -->
+    <div id="global-twist-banner" class="hidden mb-6 rounded-2xl bg-gradient-to-r from-amber-500 to-teal-600 p-0.5 shadow-md twist-active-card">
+      <div class="bg-slate-900 text-white rounded-[14px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shrink-0">Workplace Update</span>
+          <div>
+            <p id="global-twist-title" class="text-sm font-bold text-amber-300">New Practical Detail — Adjust Your Group Plan</p>
+            <p id="global-twist-body" class="text-xs sm:text-sm text-slate-100 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-amber-200 font-medium">+1 Extra Turn per Student</span>
+          <button type="button" data-action="dismiss-twist" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: LIVE LESSON STUDIO -->
+    <section id="view-studio" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">5-Step Workplace Conversation Loop</h2>
+            <p class="text-xs text-slate-500">Built for young adult vocational classes: practical tasks, new partners every round, and steady follow-ups so groups keep talking.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="prev-stage" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">Prev</button>
+            <button type="button" data-action="next-stage" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-xs font-semibold text-white transition">Next Step</button>
+          </div>
+        </div>
+        <div id="stage-stepper-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div id="studio-stage-content" class="space-y-6"></div>
+    </section>
+
+    <!-- VIEW 2: SMART ANTI-CLIQUE MIXER & ROSTER -->
+    <section id="view-mixer" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Class Roster & Speaking Tendencies -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Student Cohort &amp; Speaking Habits</h2>
+              <p class="text-xs text-slate-500">Mix male &amp; female trainees across tracks while separating friend cliques and fast finishers.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="load-preset-roster" data-size="6" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">6 Students</button>
+              <button type="button" data-action="load-preset-roster" data-size="8" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">8 Students</button>
+              <button type="button" data-action="load-preset-roster" data-size="12" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">12 Students</button>
+            </div>
+          </div>
+
+          <!-- Add Student Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <input id="new-student-name" type="text" placeholder="Student name" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <select id="new-student-gender" class="sm:col-span-3 px-2 py-2 rounded-lg border border-slate-300 text-xs font-medium bg-white">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Student">Unspecified</option>
+            </select>
+            <select id="new-student-level" class="sm:col-span-4 px-2 py-2 rounded-lg border border-slate-300 text-xs font-medium bg-white">
+              <option value="A2">A2 Foundation</option>
+              <option value="B1" selected>B1 Threshold</option>
+              <option value="B2">B2 Workplace</option>
+              <option value="C1">C1 Advanced</option>
+            </select>
+            <input id="new-student-track" type="text" placeholder="Vocational track (e.g., IT, Hospitality, Electrical)" class="sm:col-span-6 px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
+            <select id="new-student-style" class="sm:col-span-6 px-2 py-2 rounded-lg border border-slate-300 text-xs font-medium bg-white">
+              <option value="Comfort-Zone">Stays in Comfort Zone</option>
+              <option value="Fast-Finisher">Finishes Fast &amp; Stops</option>
+              <option value="Connector">Steady Connector</option>
+            </select>
+            <button type="button" data-action="add-student" class="sm:col-span-12 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
+              + Add Student to Cohort
+            </button>
+          </div>
+
+          <div id="roster-list-container" class="space-y-2 max-h-96 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- Right: Smart Pairing Engine & Pairwise Interaction Heatmap -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Smart Cross-Cohort Group Generator</h2>
+                <p class="text-xs text-slate-500">Pairs classmates who haven't worked together yet so everyone practices speaking with new colleagues.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="mixer-strategy-select" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="fresh">New Colleagues First (Zero Repeat Priority)</option>
+                  <option value="scaffold">Mix CEFR Levels &amp; Vocational Tracks</option>
+                  <option value="energy">Separate Fast-Finishers &amp; Friend Pairs</option>
+                </select>
+                <select id="mixer-size-select" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="4" selected>Tables of 4 (Role Briefs A–D)</option>
+                  <option value="3">Groups of 3</option>
+                  <option value="2">Pairs of 2 (4/3/2 Practice)</option>
+                </select>
+                <button type="button" data-action="generate-smart-groups" class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition">
+                  Generate &amp; Log Mix
+                </button>
+              </div>
+            </div>
+
+            <div id="mixer-generated-groups" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Pairwise Comfort-Zone Mixing Matrix -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Cohort Mixing Grid (Who Has Worked Together)</h3>
+                <p class="text-xs text-slate-500">Green = worked together once • Amber = 2+ times • Gray = haven't paired yet (prioritized next)</p>
+              </div>
+              <button type="button" data-action="reset-mix-history" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">
+                Reset Mix History
+              </button>
+            </div>
+            <div id="pairwise-matrix-wrap" class="overflow-x-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COURSE LIBRARY & CUSTOM MODULE BUILDER -->
+    <section id="view-library" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Everyday College-to-Work Course Units</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Practical, normal everyday workplace scenarios for ~20-year-old vocational trainees—no theatrical drama or unnatural jargon.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="library-level-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="ALL">All CEFR Levels</option>
+            <option value="A2-B1">A2–B1 Foundation</option>
+            <option value="B1">B1 Everyday Workplace</option>
+            <option value="B1-B2">B1–B2 Career Readiness</option>
+          </select>
+          <button type="button" data-action="switch-view" data-view="templates" class="px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs sm:text-sm font-bold transition">
+            Upload From Template
+          </button>
+          <button type="button" data-action="open-custom-modal" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            + Quick Add Unit
+          </button>
+        </div>
+      </div>
+
+      <div id="library-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 4: TEMPLATES & UPLOAD HUB (PLATFORM ADAPTATION ENGINE) -->
+    <section id="view-templates" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white rounded-2xl p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
+        <div class="max-w-2xl space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-300">Platform Adaptation Hub</span>
+          <h2 class="text-xl font-extrabold">Upload Your Own Students &amp; Course Material</h2>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Download the editable template, fill in your student list and any vocational topic in plain everyday English, and upload it right here. The platform automatically builds all 5 group stages, blurred role briefs, phrase audio, and partner mixing.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="download-md-template" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition">
+            Download Editable Template (.md)
+          </button>
+          <button type="button" data-action="download-csv-template" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition">
+            Download Roster Sheet (.csv)
+          </button>
+          <button type="button" data-action="export-json-pack" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition">
+            Backup Full Pack (.json)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Upload File or Paste Template -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">1. Upload Template File (.md, .txt, .csv, or .json)</h3>
+            <p class="text-xs text-slate-500">Supports the Markdown/Text Adaptation Template, an Excel/Sheets Student Roster CSV, or a saved JSON Course Pack.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="import-opt-roster" checked class="rounded text-teal-700" />
+              <span>Update Student Cohort (if in file)</span>
+            </label>
+            <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="import-opt-replace-modules" class="rounded text-teal-700" />
+              <span>Replace existing units (unchecked = add to library)</span>
+            </label>
+          </div>
+
+          <div class="border-2 border-dashed border-teal-300 bg-teal-50/40 rounded-2xl p-6 text-center space-y-3">
+            <p class="text-sm font-bold text-slate-800">Select your edited `.md`, `.txt`, `.csv`, or `.json` file</p>
+            <p class="text-xs text-slate-500">Everything runs locally in your browser—student names stay private on your device.</p>
+            <div>
+              <input type="file" id="template-file-input" accept=".md,.txt,.csv,.json" class="hidden" />
+              <button type="button" data-action="trigger-file-picker" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                Choose File to Upload
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <label for="paste-template-area" class="text-xs font-bold text-slate-800">Or Paste / Edit Template Text Directly Here:</label>
+              <button type="button" data-action="load-sample-into-editor" class="text-xs font-semibold text-teal-700 hover:text-teal-900">
+                Load Sample Template Text
+              </button>
+            </div>
+            <textarea id="paste-template-area" rows="9" placeholder="Paste your filled-in # WorkReady Group English template or CSV rows here..." class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+            <button type="button" data-action="import-pasted-template" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+              Import &amp; Launch Pasted Material
+            </button>
+          </div>
+
+          <div id="import-status-box" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 space-y-1"></div>
+        </div>
+
+        <!-- Right: Vocational Track Quick-Presets & Syllabus Converter Guide -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Saved Cohort Profiles</h3>
+            <p class="text-xs text-slate-500">Save multiple class sections (e.g., Tuesday Morning IT vs. Thursday Hospitality) and switch anytime.</p>
+            <div class="flex gap-2">
+              <input type="text" id="save-cohort-name-input" placeholder="e.g., Year 2 Hospitality — Group B" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="button" data-action="save-cohort-snapshot" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">
+                Save Cohort
+              </button>
+            </div>
+            <div id="saved-cohorts-list" class="space-y-2 max-h-48 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Template Field Structure Cheat-Sheet</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Your uploadable `.md` template uses plain headings so you never have to write code:
+            </p>
+            <ul class="text-xs text-slate-700 space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono">
+              <li>## Cohort Settings</li>
+              <li>## Student Roster (Name | Gender | Level | Habit | Track)</li>
+              <li>## Lesson Module (repeatable for whole syllabus!)</li>
+              <li>### Everyday Phrase Upgrades (Short -&gt; Natural)</li>
+              <li>### Role Brief A / B / C / D (Facts + Prep Tip)</li>
+              <li>### Workplace Follow-Up Updates (Update 1–3)</li>
+            </ul>
+            <button type="button" data-action="reset-factory-defaults" class="w-full py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600 transition">
+              Restore Built-In Vocational Starter Pack
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PARTICIPATION EQUITY & POST-CLASS REPORT -->
+    <section id="view-report" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Total Turns Logged</p>
+          <p id="stat-total-turns" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-xs text-emerald-600 mt-1">Goal: 3+ per student</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Everyday Upgrades Used</p>
+          <p id="stat-stretch-used" class="text-2xl font-extrabold text-teal-700 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Full natural sentences</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Class Mixing Coverage</p>
+          <p id="stat-mix-coverage" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</p>
+          <p class="text-xs text-slate-500 mt-1">Unique peer connections</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Follow-Up Updates Handled</p>
+          <p id="stat-twists-survived" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Kept conversation going</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Individual Speaking &amp; Upgrade Tracker</h3>
+              <p class="text-xs text-slate-500">See who is contributing steadily and who needs an everyday follow-up question.</p>
+            </div>
+            <button type="button" data-action="reset-session-scores" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">
+              Reset Session Stats
+            </button>
+          </div>
+          <div id="report-student-bars" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Class Recap &amp; Practical Next Step</h3>
+            <p class="text-xs text-slate-500">Copy into WhatsApp, Teams, or your college LMS after class.</p>
+            <textarea id="report-summary-text" rows="10" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
+          </div>
+          <button type="button" data-action="copy-report" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Copy Class Feedback Summary
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QUICK ADD MODULE MODAL -->
+  <div id="custom-lesson-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Quick-Add Workplace Group Unit</h3>
+          <p class="text-xs text-slate-500">Create a practical unit right in the browser (or use Templates &amp; Upload for bulk files).</p>
+        </div>
+        <button type="button" data-action="close-custom-modal" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Title</label>
+          <input id="custom-title" type="text" placeholder="e.g., Organising Shared Van Transport for Site Visit" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">CEFR Band</label>
+          <select id="custom-level" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+            <option value="A2-B1">A2–B1</option>
+            <option value="B1" selected>B1</option>
+            <option value="B1-B2">B1–B2</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Everyday Situation &amp; Shared Group Goal</label>
+        <textarea id="custom-goal" rows="2" placeholder="e.g., Agree on pickup times, tool storage, and return schedule for Friday's site visit." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Role Brief A</label>
+          <textarea id="custom-clue-a" rows="2" placeholder="Practical details only Student A has..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Role Brief B</label>
+          <textarea id="custom-clue-b" rows="2" placeholder="Practical details only Student B has..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Role Brief C</label>
+          <textarea id="custom-clue-c" rows="2" placeholder="Practical details only Student C has..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Role Brief D</label>
+          <textarea id="custom-clue-d" rows="2" placeholder="Practical details only Student D has..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Workplace Follow-Up Update #1</label>
+          <input id="custom-twist-1" type="text" placeholder="e.g., Site supervisor asks the group to arrive 20 mins earlier for safety sign-in." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Workplace Follow-Up Update #2</label>
+          <input id="custom-twist-2" type="text" placeholder="e.g., Two extra testing kits need space in the back of the van—adjust seating." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" data-action="close-custom-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">Cancel</button>
+        <button type="button" data-action="save-custom-lesson" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">Save &amp; Launch Unit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VOCATIONAL COLLEGE-TO-WORK MODULES (AGE ~20, EVERYDAY NATURAL ENGLISH)
+    // =========================================================================
+    const DEFAULT_MODULES = [
+      {
+        id: 'shift-rota-swap',
+        title: 'Sorting Out Next Week\'s Shift Rota',
+        level: 'A2-B1',
+        category: 'Schedules & Practical Teamwork',
+        duration: '45 mins',
+        summary: 'Four part-time trainees in the same workplace need to cover next week\'s shifts while fitting around college classes, bus times, and practical exams.',
+        consensusGoal: 'Agree on a fair Monday–Saturday shift plan where every shift is covered and nobody misses a college class or last bus.',
+        options: [
+          'Plan A: Split Morning & Afternoon Shifts across the Week',
+          'Plan B: Fixed Early Pair + Fixed Late Pair with Thursday Swap',
+          'Plan C: Weekday Short Shifts + Shared Saturday Handover',
+          'Plan D: Rotate Front Desk & Back-Room Hours Equally'
+        ],
+        phrases: [
+          { comfort: 'I can\'t do Tuesday.', stretch: 'Tuesday\'s tricky for me because I\'ve got lab until three—could I cover Thursday afternoon instead?', fn: 'Explaining a clash naturally' },
+          { comfort: 'You do morning.', stretch: 'Would the early shift suit you on Wednesday, or is getting in by eight too tight?', fn: 'Checking with a teammate politely' },
+          { comfort: 'What days do you have?', stretch: 'Which days are easiest for you next week with your classes and bus times?', fn: 'Asking open everyday questions' },
+          { comfort: 'Okay, finished.', stretch: 'Before we wrap up, let\'s quickly run through Monday to Saturday once more so nobody\'s double-booked.', fn: 'Checking details before stopping' }
+        ],
+        clues: [
+          {
+            role: 'Role Brief A: Morning Opener & College Timetable',
+            facts: [
+              'You live 10 minutes away, so opening at 8:00 AM is easy for you on Monday, Wednesday, and Friday.',
+              'You have a mandatory college practical assessment all day Tuesday until 4:00 PM.',
+              'You would really like Saturday afternoon off for a family lunch if someone can swap.'
+            ],
+            prepPrompt: 'Explain which mornings are easy for you and why Tuesday daytime is out.'
+          },
+          {
+            role: 'Role Brief B: Public Transport & Afternoon Shift',
+            facts: [
+              'Your first morning bus arrives at 9:15 AM, so you cannot do 8:00 AM opening shifts.',
+              'You are completely free Tuesday, Wednesday, and Thursday afternoons from 1:00 to 6:00 PM.',
+              'The last bus home on Saturday leaves at 5:30 PM.'
+            ],
+            prepPrompt: 'Make sure your group knows about your morning bus time and Saturday last bus.'
+          },
+          {
+            role: 'Role Brief C: Supervisor\'s Weekly Staffing Rules',
+            facts: [
+              'At least two trainees must overlap on Wednesday between 1:00 and 3:00 PM to put away the weekly stock delivery.',
+              'Nobody is allowed to work more than 16 hours total during exam month.',
+              'One trainee with keyholder training (Role A or Role D) must close up at 6:00 PM.'
+            ],
+            prepPrompt: 'Keep track of the 16-hour cap, Wednesday delivery overlap, and 6:00 PM closing rule.'
+          },
+          {
+            role: 'Role Brief D: Keyholder & Evening Availability',
+            facts: [
+              'You completed keyholder training last month, so you can close up at 6:00 PM.',
+              'You have morning classes Monday to Thursday until 12:00 PM, so afternoons work best for you.',
+              'You are happy to cover Saturday afternoon until close if you can have Friday off to study.'
+            ],
+            prepPrompt: 'Offer your keyholder closing skills and Saturday cover in exchange for Friday study time.'
+          }
+        ],
+        twists: [
+          'Workplace Update #1: Quick text from the manager—the stock delivery moved from Wednesday afternoon to Thursday at 2:00 PM. Adjust who overlaps on Thursday.',
+          'Workplace Update #2: College timetable update—Friday\'s morning class moved online, freeing up Friday morning if anyone wants extra hours.',
+          'Workplace Update #3: Quick handover check—each person takes 30 seconds to confirm their exact days, total hours, and who takes over after their shift.'
+        ]
+      },
+      {
+        id: 'lab-gear-order',
+        title: 'Picking Shared Equipment for the Training Lab',
+        level: 'B1',
+        category: 'Vocational Purchasing & Trade-Offs',
+        duration: '45 mins',
+        summary: 'Your college department gave student reps $2,400 to replace worn-out shared gear used by 20-year-old trainees. Each rep checked different quotes and student feedback.',
+        consensusGoal: 'Agree on which supplier package to order inside the $2,400 limit, which item can wait until next term, and two practical reasons for your choice.',
+        options: [
+          'Package 1: Refurbished Pro Tablets + New Headsets + Local Warranty',
+          'Package 2: Brand-New Budget Tablets + Toolkits (Standard Delivery)',
+          'Package 3: Heavy-Duty Workshop Kits + Shared Label Printer + Repair Plan',
+          'Package 4: Split Order across Local Shop & Online Student Supplier'
+        ],
+        phrases: [
+          { comfort: 'Package 1 is too much.', stretch: 'Package 1 costs a bit more upfront, though having local repairs included could save headaches later.', fn: 'Weighing cost vs. reliability' },
+          { comfort: 'Get the cheap headsets.', stretch: 'The cheaper headsets look tempting on paper, but last term\'s ones snapped after two months.', fn: 'Sharing practical experience' },
+          { comfort: 'What did you find?', stretch: 'Did your supplier quote say whether delivery is included, or how long it takes to arrive?', fn: 'Checking missing info' },
+          { comfort: 'We picked one.', stretch: 'We\'ve agreed on the main order—let\'s make sure the total with delivery stays under $2,400 and decide how we\'ll explain what waited.', fn: 'Double-checking the numbers' }
+        ],
+        clues: [
+          {
+            role: 'Role Brief A: Student Survey Feedback',
+            facts: [
+              '75% of classmates said slow tablets and broken audio headsets are slowing down practical assignments every week.',
+              'Only a few students use the colour printer—most submit work digitally now.',
+              'Everyone wants the new gear ready before practical assessments start in three weeks.'
+            ],
+            prepPrompt: 'Share what classmates actually use every day and the three-week deadline.'
+          },
+          {
+            role: 'Role Brief B: Price Quotes & Delivery Times',
+            facts: [
+              'Brand-new budget tablets + headsets cost $2,150 online, but shipping from overseas takes 4 to 5 weeks.',
+              'Certified refurbished pro tablets from the local tech supplier cost $1,650 and arrive in 3 days.',
+              '6 replacement heavy-duty headset & cable sets cost $420 locally.'
+            ],
+            prepPrompt: 'Compare the fast local refurbished option against the slow overseas shipping time.'
+          },
+          {
+            role: 'Role Brief C: Warranty & Maintenance Notes',
+            facts: [
+              'The local supplier includes a 2-year swap-out warranty: if a tablet faults, they lend a replacement the next day.',
+              'The cheap online supplier charges $95 shipping per return if anything arrives faulty.',
+              'Buying protective cases ($180 for the set) cut screen damage to zero in the neighbouring lab.'
+            ],
+            prepPrompt: 'Point out repair turnaround times and why protective cases matter in a busy lab.'
+          },
+          {
+            role: 'Role Brief D: Department Budget Rules',
+            facts: [
+              'Total spending including tax, delivery, and accessories cannot go a dollar over $2,400.',
+              'Any money left over can go toward spare charging cables ($110) so cables stay plugged in at benches.',
+              'Finance requires orders over $2,000 to come from at most two suppliers to keep invoicing simple.'
+            ],
+            prepPrompt: 'Check the exact totals so your group stays within $2,400 and the two-supplier limit.'
+          }
+        ],
+        twists: [
+          'Workplace Update #1: Supplier email—the local shop offers a 5% vocational college discount if you confirm today, freeing up around $100. Decide whether to add spare chargers or cases.',
+          'Workplace Update #2: Lab technician\'s request—two left-handed ergomouse units ($70 total) are needed for new trainees. Adjust your basket so everything still fits.',
+          'Workplace Update #3: Quick summary round—each rep explains one part of the final order (items, delivery time, warranty, and final cost) in clear everyday language.'
+        ]
+      },
+      {
+        id: 'client-booking-fix',
+        title: 'Fixing a Mixed-Up Customer Booking',
+        level: 'B1',
+        category: 'Customer Service & Calm Problem Solving',
+        duration: '45 mins',
+        summary: 'A local engineering firm booked a training room and lunch at your centre for tomorrow morning, but four details got mixed up across reception, catering, and billing.',
+        consensusGoal: 'Spot all mismatches, agree on a practical solution before 9:00 AM tomorrow, and agree on how to explain it politely on a quick phone call.',
+        options: [
+          'Fix 1: Move to Room 204 + Fresh Sandwich Platter + Waive Room Upgrade Fee',
+          'Fix 2: Keep Room 102 with Extra Chairs + Staggered Coffee & Lunch Break',
+          'Fix 3: Split Morning Room + Workshop Bay + 10% Goodwill Discount',
+          'Fix 4: Reschedule Catering Time + Borrow Projector from Media Desk'
+        ],
+        phrases: [
+          { comfort: 'Someone made a mistake.', stretch: 'It looks like their updated headcount didn\'t make it onto the room sheet—let\'s see what\'s free tomorrow morning.', fn: 'Focusing on solutions, not blame' },
+          { comfort: 'Room 102 is too small.', stretch: 'Room 102 is going to feel cramped for eighteen people, so let\'s check if Room 204 upstairs is open.', fn: 'Suggesting a practical fix' },
+          { comfort: 'Check the food.', stretch: 'Did the kitchen get the note about vegetarian wraps, or do they still have the old order?', fn: 'Confirming operational details' },
+          { comfort: 'All sorted.', stretch: 'Great, we know what we\'re doing—now let\'s agree on how we\'ll phrase the phone call so we sound calm and helpful.', fn: 'Rehearsing real workplace communication' }
+        ],
+        clues: [
+          {
+            role: 'Role Brief A: Reception Voicemail Log',
+            facts: [
+              'The client called yesterday afternoon to increase numbers from 12 to 18 trainees, starting at 9:00 AM sharp.',
+              'They asked for an HDMI screen to show safety slides and parking passes for two company vans.',
+              'They asked for a quick callback today just to confirm everything is set.'
+            ],
+            prepPrompt: 'Share the new headcount of 18, the HDMI screen need, and the two van passes.'
+          },
+          {
+            role: 'Role Brief B: Room & Equipment Calendar',
+            facts: [
+              'They are still pencilled into Room 102, which only seats 14 people maximum.',
+              'Room 204 upstairs seats 22 comfortably and is empty tomorrow morning, though its wall screen needs an adapter cable from reception.',
+              'Three visitor van bays behind Building B are free tomorrow if reserved before 5:00 PM today.'
+            ],
+            prepPrompt: 'Explain why Room 102 is too small and what Room 204 needs to work.'
+          },
+          {
+            role: 'Role Brief C: Café & Catering Order Sheet',
+            facts: [
+              'The kitchen currently has lunch down for 12 people at 1:00 PM, not 18.',
+              'The chef can easily add 6 more fresh wraps and fruit boxes if told before 4:30 PM today.',
+              'Four attendees requested vegetarian options on the original booking email.'
+            ],
+            prepPrompt: 'Highlight the 4:30 PM kitchen cutoff and the vegetarian options.'
+          },
+          {
+            role: 'Role Brief D: Invoice & Supervisor Policy',
+            facts: [
+              'Upgrading from Room 102 to Room 204 normally costs $60 extra, but supervisors allow waiving room upgrades when our centre missed a voicemail.',
+              'Adding 6 extra lunches costs $12 per person ($72 total), which the client expected to pay when they raised numbers.',
+              'Policy says: confirm any extra catering charge clearly before finalizing.'
+            ],
+            prepPrompt: 'Clarify what should be waived free of charge vs. the normal $72 extra lunch cost.'
+          }
+        ],
+        twists: [
+          'Workplace Update #1: Catering check—the client texts asking if morning tea/coffee can be ready at 8:45 AM instead of 9:30 AM. Check who sets it up.',
+          'Workplace Update #2: Lift maintenance notice—the upstairs lift is being serviced until 9:30 AM. Check access needs or ground-floor swap options.',
+          'Workplace Update #3: Roleplay check—take turns practising the 45-second confirmation call to the client in natural, friendly workplace English.'
+        ]
+      },
+      {
+        id: 'employer-open-day',
+        title: 'Setting Up the College Employer Open Day',
+        level: 'A2-B1',
+        category: 'Event Planning & Coordination',
+        duration: '45 mins',
+        summary: 'Local employers are visiting campus next week to meet 20-year-old vocational students for internships and technician roles. Four student reps coordinate the hall setup.',
+        consensusGoal: 'Agree on the hall layout, how student groups rotate without crowding one booth, and who handles welcome, timing, and refreshments.',
+        options: [
+          'Setup 1: 4 Corner Employer Zones + 20-Minute Timed Group Rotations',
+          'Setup 2: Open Hall Walk-Around + Short 5-Minute Employer Intros First',
+          'Setup 3: Track-Based Tables (IT / Trades / Health / Hospitality) + Coffee Corner',
+          'Setup 4: Morning Live Student Demos + Afternoon 1-to-1 Sign-Up Slots'
+        ],
+        phrases: [
+          { comfort: 'Put tables near the door.', stretch: 'If we put the busiest employer right by the entrance, people might block the doorway—how about spacing them along both walls?', fn: 'Spotting practical layout issues' },
+          { comfort: 'Free walk-around is easy.', stretch: 'Letting everyone wander freely sounds relaxed, though quieter students might hang back and miss out on talking to employers.', fn: 'Thinking about quieter classmates' },
+          { comfort: 'Ten minutes each.', stretch: 'Ten minutes goes pretty quickly once people start asking about hours—fifteen minutes might feel more natural.', fn: 'Pacing a schedule realistically' },
+          { comfort: 'Yeah, I agree.', stretch: 'That works well, especially since two employers are bringing practical kit that needs power sockets.', fn: 'Adding a concrete reason' }
+        ],
+        clues: [
+          {
+            role: 'Role Brief A: Visiting Employer Requests',
+            facts: [
+              'Six local employers are coming: two IT firms, a hospital clinic group, a hotel group, an electrical contractor, and a logistics firm.',
+              'The IT and electrical stands need wall power sockets for demo equipment.',
+              'Employers said they prefer chatting with small groups of 4–5 students rather than big crowds.'
+            ],
+            prepPrompt: 'Share who is coming, who needs power sockets, and their small-group preference.'
+          },
+          {
+            role: 'Role Brief B: Main Hall Space & Facilities',
+            facts: [
+              'Wall power sockets are only along the East and North walls of the hall.',
+              'The water cooler and coffee table must stay near the kitchen hatch on the South side.',
+              'Fire doors at the West entrance must stay completely clear by at least 3 metres.'
+            ],
+            prepPrompt: 'Help your group map out where sockets, coffee, and clear fire doors are.'
+          },
+          {
+            role: 'Role Brief C: Student Feedback & Confidence Notes',
+            facts: [
+              'Around 40 students (male and female across four vocational courses) are attending between 10:00 AM and 12:00 PM.',
+              'Many students said they freeze up if they have to walk up to an employer table alone.',
+              'Students asked for a simple 3-question prompt card on lanyards in case conversation stalls.'
+            ],
+            prepPrompt: 'Explain why structured small groups help shy classmates speak up.'
+          },
+          {
+            role: 'Role Brief D: Budget & Volunteer Roles',
+            facts: [
+              'You have $120 for bottled water, coffee flasks, name stickers, and printed CV sign-in sheets.',
+              'Coffee, tea, and biscuits from the campus canteen cost $85; printed signage and badges cost $25.',
+              'Employers leave at 12:15 PM sharp to get back to work.'
+            ],
+            prepPrompt: 'Keep the budget under $120 and make sure everything wraps up cleanly by 12:15 PM.'
+          }
+        ],
+        twists: [
+          'Workplace Update #1: Good news—a seventh local company (auto-diagnostics workshop) asks to join last minute. Fit an extra table into your layout.',
+          'Workplace Update #2: Careers tutor asks your group to suggest three normal, everyday questions students can ask employers on their prompt card.',
+          'Workplace Update #3: Welcome practice—each table member practices greeting a visiting employer at the door and showing them to their stand.'
+        ]
+      },
+      {
+        id: 'first-job-offers',
+        title: 'Comparing Four Starter Job & Internship Offers',
+        level: 'B1-B2',
+        category: 'Career Transition & Everyday Decision-Making',
+        duration: '50 mins',
+        summary: 'Four final-term vocational classmates compare realistic local starter jobs and paid internships—weighing pay, commute, shift hours, training, and permanent job prospects.',
+        consensusGoal: 'Rank the four offers from #1 Best All-Round Starter Role to #4, and agree on two sensible questions to ask at the interview before accepting.',
+        options: [
+          'Offer 1: City Hospital Support Tech (Steady Hours + Structured Mentor)',
+          'Offer 2: Industrial Park Logistics Coordinator (Highest Pay + Rotating Shifts)',
+          'Offer 3: Small Local Agency Junior Specialist (Close to Home + Varied Tasks)',
+          'Offer 4: Hotel & Conference Technical Trainee (Meals Included + Weekend Work)'
+        ],
+        phrases: [
+          { comfort: 'Offer 2 has good money.', stretch: 'The starting pay on Offer 2 is definitely the highest, although commuting an hour each way on rotating shifts could wear you out.', fn: 'Balancing pay against daily routine' },
+          { comfort: 'Offer 3 is too small.', stretch: 'Working in a small team means slightly lower pay at first, yet you get hands-on experience across lots of tasks.', fn: 'Looking at skill growth' },
+          { comfort: 'What about training?', stretch: 'Did your notes say whether someone actually trains new starters, or are you expected to figure things out alone?', fn: 'Asking practical career questions' },
+          { comfort: 'That\'s our list.', stretch: 'Now that we agree on the top choice, what are two normal questions we\'d ask the supervisor before signing?', fn: 'Going one step deeper' }
+        ],
+        clues: [
+          {
+            role: 'Role Brief A: Pay, Hours & Overtime Details',
+            facts: [
+              'Offer 1 (Hospital): $1,850/month, steady Monday–Friday 8:00 AM to 4:00 PM, paid overtime.',
+              'Offer 2 (Logistics): $2,250/month, rotating early/late shifts including two Saturdays a month.',
+              'Offer 3 (Local Agency): $1,700/month, Monday–Friday 9:00 AM to 5:00 PM, flexible on exam days.',
+              'Offer 4 (Hotel Tech): $1,800/month plus free staff meals, Thursday–Monday shifts (Tuesday/Wednesday off).'
+            ],
+            prepPrompt: 'Compare take-home pay alongside weekday vs. weekend shift patterns.'
+          },
+          {
+            role: 'Role Brief B: Commute & Transport Costs',
+            facts: [
+              'Offer 1 is right on the main metro/bus line—25 minutes door to door with a cheap monthly pass.',
+              'Offer 2 is in an outer industrial zone with no bus on early shifts—you need a car, spending ~$260/month on fuel.',
+              'Offer 3 is a 15-minute walk or bike ride from campus.',
+              'Offer 4 provides a free staff shuttle home after evening events.'
+            ],
+            prepPrompt: 'Show how transport costs and travel time change the real monthly income!'
+          },
+          {
+            role: 'Role Brief C: Training & Supervisor Support',
+            facts: [
+              'Offer 1 pairs every new graduate with a senior technician for the first 8 weeks and pays for a safety certificate.',
+              'Offer 2 has high staff turnover—last year\'s trainees said training was rushed during busy weeks.',
+              'Offer 3 has a friendly owner who teaches client jobs directly, though there\'s no formal training manual.',
+              'Offer 4 rotates trainees across audio-visual, IT, and facilities maintenance.'
+            ],
+            prepPrompt: 'Explain where a 20-year-old graduate will actually learn solid skills.'
+          },
+          {
+            role: 'Role Brief D: Full-Time Job Prospects after 6 Months',
+            facts: [
+              'Offer 1 hired 4 out of 5 trainees onto full-time permanent contracts last year with a 12% pay rise.',
+              'Offer 2 is a 6-month seasonal contract; renewals depend on warehouse volume.',
+              'Offer 3 wants someone long-term who can grow into a team-lead role next year.',
+              'Offer 4 lets staff transfer to partner hotels nationwide after one year.'
+            ],
+            prepPrompt: 'Share what happens after the first 6 months so your group thinks beyond week one.'
+          }
+        ],
+        twists: [
+          'Workplace Update #1: Transport update—two classmates offer to carpool to Offer 2, cutting fuel cost in half. Does that change your #1 and #2 ranking?',
+          'Workplace Update #2: Part-time study factor—imagine you still have one evening certificate class on Wednesdays at 6:00 PM. Check which offers still work.',
+          'Workplace Update #3: Interview prep—each person states which offer they\'d personally sign and one everyday question they\'d ask the manager.'
+        ]
+      }
+    ];
+
+    const STAGE_DEFINITIONS = [
+      { num: 1, key: 'prime', title: '1. Everyday Phrases', minutes: 5, tag: 'Natural Upgrades' },
+      { num: 2, key: 'expert', title: '2. Role Prep', minutes: 8, tag: 'Check Your Brief' },
+      { num: 3, key: 'jigsaw', title: '3. Group Mix', minutes: 12, tag: 'Share & Ask' },
+      { num: 4, key: 'consensus', title: '4. Agree + Updates', minutes: 10, tag: 'Keep Going' },
+      { num: 5, key: 'sprint', title: '5. 4/3/2 Summary', minutes: 10, tag: 'New Partner Pitch' }
+    ];
+
+    const PRESET_ROSTERS = {
+      6: [
+        { id: 's1', name: 'Tariq', gender: 'Male', level: 'B1', style: 'Fast-Finisher', track: 'Electrical Tech', turns: 0, stretches: 0 },
+        { id: 's2', name: 'Noura', gender: 'Female', level: 'B1', style: 'Comfort-Zone', track: 'Healthcare Admin', turns: 0, stretches: 0 },
+        { id: 's3', name: 'Sami', gender: 'Male', level: 'B2', style: 'Fast-Finisher', track: 'IT Support', turns: 0, stretches: 0 },
+        { id: 's4', name: 'Lina', gender: 'Female', level: 'A2', style: 'Comfort-Zone', track: 'Hospitality', turns: 0, stretches: 0 },
+        { id: 's5', name: 'Reem', gender: 'Female', level: 'B2', style: 'Connector', track: 'Digital Media', turns: 0, stretches: 0 },
+        { id: 's6', name: 'Yousef', gender: 'Male', level: 'A2', style: 'Comfort-Zone', track: 'Automotive', turns: 0, stretches: 0 }
+      ],
+      8: [
+        { id: 's1', name: 'Tariq', gender: 'Male', level: 'B1', style: 'Fast-Finisher', track: 'Electrical Tech', turns: 0, stretches: 0 },
+        { id: 's2', name: 'Noura', gender: 'Female', level: 'B1', style: 'Comfort-Zone', track: 'Healthcare Admin', turns: 0, stretches: 0 },
+        { id: 's3', name: 'Sami', gender: 'Male', level: 'B2', style: 'Fast-Finisher', track: 'IT Support', turns: 0, stretches: 0 },
+        { id: 's4', name: 'Lina', gender: 'Female', level: 'A2', style: 'Comfort-Zone', track: 'Hospitality', turns: 0, stretches: 0 },
+        { id: 's5', name: 'Yousef', gender: 'Male', level: 'A2', style: 'Comfort-Zone', track: 'Automotive', turns: 0, stretches: 0 },
+        { id: 's6', name: 'Reem', gender: 'Female', level: 'B2', style: 'Connector', track: 'Digital Media', turns: 0, stretches: 0 },
+        { id: 's7', name: 'Kareem', gender: 'Male', level: 'B1', style: 'Comfort-Zone', track: 'Business Ops', turns: 0, stretches: 0 },
+        { id: 's8', name: 'Maya', gender: 'Female', level: 'B1', style: 'Connector', track: 'Retail Mgmt', turns: 0, stretches: 0 }
+      ],
+      12: [
+        { id: 's1', name: 'Tariq', gender: 'Male', level: 'B1', style: 'Fast-Finisher', track: 'Electrical Tech', turns: 0, stretches: 0 },
+        { id: 's2', name: 'Noura', gender: 'Female', level: 'B1', style: 'Comfort-Zone', track: 'Healthcare Admin', turns: 0, stretches: 0 },
+        { id: 's3', name: 'Sami', gender: 'Male', level: 'B2', style: 'Fast-Finisher', track: 'IT Support', turns: 0, stretches: 0 },
+        { id: 's4', name: 'Lina', gender: 'Female', level: 'A2', style: 'Comfort-Zone', track: 'Hospitality', turns: 0, stretches: 0 },
+        { id: 's5', name: 'Yousef', gender: 'Male', level: 'A2', style: 'Comfort-Zone', track: 'Automotive', turns: 0, stretches: 0 },
+        { id: 's6', name: 'Reem', gender: 'Female', level: 'B2', style: 'Connector', track: 'Digital Media', turns: 0, stretches: 0 },
+        { id: 's7', name: 'Kareem', gender: 'Male', level: 'B1', style: 'Comfort-Zone', track: 'Business Ops', turns: 0, stretches: 0 },
+        { id: 's8', name: 'Maya', gender: 'Female', level: 'B1', style: 'Connector', track: 'Retail Mgmt', turns: 0, stretches: 0 },
+        { id: 's9', name: 'Faisal', gender: 'Male', level: 'B1', style: 'Fast-Finisher', track: 'HVAC & Mech', turns: 0, stretches: 0 },
+        { id: 's10', name: 'Dana', gender: 'Female', level: 'B2', style: 'Connector', track: 'Lab Science', turns: 0, stretches: 0 },
+        { id: 's11', name: 'Ziad', gender: 'Male', level: 'A2', style: 'Comfort-Zone', track: 'Logistics', turns: 0, stretches: 0 },
+        { id: 's12', name: 'Salma', gender: 'Female', level: 'B1', style: 'Comfort-Zone', track: 'Accounting Tech', turns: 0, stretches: 0 }
+      ]
+    };
+
+    const SAMPLE_TEMPLATE_MD = `# WorkReady Group English — Uploadable Course & Cohort Template
+
+## Cohort Settings
+- Cohort Name: Vocational Year 2 — Workplace English (Cohort A)
+- College Track: Mixed Vocational (IT, Hospitality, Healthcare Admin, Trades)
+- Age Group: 19–21 Young Adults
+- Default Level: B1
+
+## Student Roster
+- Tariq | Male | B1 | Fast-Finisher | Electrical Tech
+- Noura | Female | B1 | Comfort-Zone | Healthcare Admin
+- Sami | Male | B2 | Fast-Finisher | IT & Helpdesk
+- Lina | Female | A2 | Comfort-Zone | Hospitality & Events
+- Yousef | Male | A2 | Comfort-Zone | Automotive & Logistics
+- Reem | Female | B2 | Connector | Digital Media
+- Kareem | Male | B1 | Comfort-Zone | Business Operations
+- Maya | Female | B1 | Connector | Retail Management
+
+## Lesson Module
+- Module Title: Welcoming a New Trainee on a Busy Monday
+- CEFR Band: A2-B1
+- Category: Everyday Workplace Teamwork
+- Duration: 45 mins
+- Everyday Situation: A new 20-year-old trainee joins your workplace on Monday morning. Four team members each have different practical details about reception logins, busy floor hours, safety gear, and bus times.
+- Shared Group Goal: Agree on a practical Monday first-day schedule, choose who buddies up with the new starter in the morning and afternoon, and keep normal work on track.
+- Decision Options: Plan 1: Morning Shadowing + Afternoon Hands-On Tasks | Plan 2: Split Buddy Rotation (2 Hours Each) | Plan 3: Morning Setup & Safety + Afternoon Floor Work | Plan 4: Pair with One Colleague All Day
+
+### Everyday Phrase Upgrades
+- Just tell them what to do. -> Let's walk them through the basics first so they settle in comfortably. | Explaining steps clearly
+- I'm busy Monday morning. -> Monday morning's pretty busy on my side, though I'm free to help after one o'clock. | Offering a fair swap
+- What's on your card? -> Did your notes mention whether their computer login and safety gear are ready? | Asking natural follow-up questions
+- Okay, we're done. -> That covers the morning—let's quickly check who's having lunch with them so they aren't sitting alone. | Checking details instead of stopping early
+
+### Role Brief A: Reception & IT Desk Notes
+- Prep Tip: Explain in normal words what is ready at reception and what is delayed until late morning.
+- Fact: Their ID badge is ready at reception, but their computer login won't be active until 11:00 AM.
+- Fact: Staff parking near the front entrance is full on Monday morning because of a routine delivery.
+- Fact: The short health-and-safety video takes 20 minutes on the office tablet.
+
+### Role Brief B: Workshop & Floor Schedule
+- Prep Tip: Share when the team is busiest so the new trainee gets proper attention.
+- Fact: Between 9:00 and 10:30 AM, the team is busy packing and checking urgent Monday morning orders.
+- Fact: After 11:00 AM, routine stock sorting starts, which is straightforward to learn alongside a teammate.
+- Fact: Safety shoes and a vest are needed in the storage area, and spare sizes are kept in Locker 4.
+
+### Role Brief C: Supervisor's First-Day Checklist
+- Prep Tip: Make sure the group includes the three required check-ins before the shift ends.
+- Fact: Every new starter has to walk the fire exits and sign the safety sheet before doing practical tasks.
+- Fact: The supervisor wants a relaxed 10-minute catch-up at 2:30 PM to see how their first day is going.
+- Fact: New trainees shouldn't be left alone on the front desk or phone line during week one.
+
+### Role Brief D: New Trainee's Profile & Commute
+- Prep Tip: Make sure the schedule fits their bus times and builds their confidence.
+- Fact: They did really well in college practical labs and pick up hands-on equipment tasks quickly.
+- Fact: They feel a bit shy answering phone calls in English at first, but are happy speaking face to face.
+- Fact: Their morning bus gets in at 8:45 AM, and they need to leave on time at 4:00 PM.
+
+### Workplace Follow-Up Updates
+- Update 1: Message from IT: The office tablet is updating until noon—adjust the morning order so the safety video happens after lunch instead.
+- Update 2: A teammate texted to say their car wouldn't start and they'll be 45 minutes late—decide who greets the trainee at 8:45 AM now.
+- Update 3: Quick practice check: Each person at the table takes 30 seconds to say how they'll introduce themselves and explain their part of Monday to the new starter.`;
+
+    // =========================================================================
+    // 2. PLATFORM STATE & PERSISTENCE
+    // =========================================================================
+    const state = {
+      cohortName: 'Vocational Cohort (Age ~20)',
+      activeView: 'studio',
+      activeStage: 1,
+      activeModuleId: 'shift-rota-swap',
+      libraryFilter: 'ALL',
+      modules: structuredClone(DEFAULT_MODULES),
+      students: structuredClone(PRESET_ROSTERS[8]),
+      savedCohorts: [],
+      pairHistory: {},
+      currentGroups: [],
+      expertGroups: [],
+      sprintPairs: [],
+      sprintRound: 1,
+      revealedClues: {},
+      practicedPhrases: {},
+      groupDecisions: {},
+      activeTwist: null,
+      twistsTriggeredCount: 0,
+      requiredTurnsPerStudent: 3,
+      timerSeconds: 300,
+      timerRunning: false,
+      timerInterval: null,
+      soundEnabled: true
+    };
+
+    function pairKey(a, b) {
+      return a < b ? a + '|' + b : b + '|' + a;
+    }
+
+    function savePersistedData() {
+      try {
+        const payload = {
+          cohortName: state.cohortName,
+          activeModuleId: state.activeModuleId,
+          modules: state.modules,
+          students: state.students,
+          savedCohorts: state.savedCohorts,
+          pairHistory: state.pairHistory
+        };
+        localStorage.setItem('workready_platform_v2', JSON.stringify(payload));
+      } catch (err) {
+        // Safe fallback in restricted storage environments
+      }
+    }
+
+    function loadPersistedData() {
+      try {
+        const raw = localStorage.getItem('workready_platform_v2');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.cohortName) state.cohortName = parsed.cohortName;
+          if (Array.isArray(parsed.modules) && parsed.modules.length > 0) state.modules = parsed.modules;
+          if (Array.isArray(parsed.students) && parsed.students.length >= 2) state.students = parsed.students;
+          if (Array.isArray(parsed.savedCohorts)) state.savedCohorts = parsed.savedCohorts;
+          if (parsed.pairHistory && typeof parsed.pairHistory === 'object') state.pairHistory = parsed.pairHistory;
+          if (parsed.activeModuleId && state.modules.some(m => m.id === parsed.activeModuleId)) {
+            state.activeModuleId = parsed.activeModuleId;
+          } else {
+            state.activeModuleId = state.modules[0].id;
+          }
+        }
+      } catch (err) {
+        // Ignore storage read errors
+      }
+    }
+
+    function getActiveModule() {
+      return state.modules.find(m => m.id === state.activeModuleId) || state.modules[0];
+    }
+
+    // =========================================================================
+    // 3. TEMPLATE PARSER (.MD / .TXT / .CSV / .JSON) & EXPORTER
+    // =========================================================================
+    function normalizeStyle(val) {
+      const low = String(val || '').toLowerCase();
+      if (low.includes('fast') || low.includes('rush') || low.includes('stop')) return 'Fast-Finisher';
+      if (low.includes('connect') || low.includes('balanc') || low.includes('steady')) return 'Connector';
+      return 'Comfort-Zone';
+    }
+
+    function normalizeLevel(val) {
+      const up = String(val || 'B1').toUpperCase().trim();
+      if (['A2', 'B1', 'B2', 'C1', 'A2-B1', 'B1-B2', 'B2-C1'].includes(up)) return up;
+      if (up.startsWith('A')) return 'A2';
+      if (up.startsWith('C')) return 'C1';
+      if (up.includes('B2')) return 'B2';
+      return 'B1';
+    }
+
+    function parseCsvRoster(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const students = [];
+      lines.forEach((line, idx) => {
+        if (idx === 0 && /name/i.test(line) && (/level/i.test(line) || /habit/i.test(line) || /track/i.test(line))) {
+          return; // Skip header row
+        }
+        const cols = line.split(/[|,;\t]/).map(c => c.trim().replace(/^["']|["']$/g, ''));
+        if (!cols[0] || cols[0].startsWith('#')) return;
+        // Support either Name,Gender,Level,Habit,Track OR Name,Level,Habit,Track
+        let name = cols[0];
+        let gender = 'Student';
+        let level = 'B1';
+        let style = 'Comfort-Zone';
+        let track = 'Vocational';
+
+        if (cols.length >= 5) {
+          gender = cols[1] || 'Student';
+          level = normalizeLevel(cols[2]);
+          style = normalizeStyle(cols[3]);
+          track = cols[4] || 'Vocational';
+        } else if (cols.length === 4) {
+          if (/^(male|female|m|f)$/i.test(cols[1])) {
+            gender = /^f/i.test(cols[1]) ? 'Female' : 'Male';
+            level = normalizeLevel(cols[2]);
+            style = normalizeStyle(cols[3]);
+          } else {
+            level = normalizeLevel(cols[1]);
+            style = normalizeStyle(cols[2]);
+            track = cols[3] || 'Vocational';
+          }
+        } else if (cols.length >= 2) {
+          level = normalizeLevel(cols[1]);
+          if (cols[2]) style = normalizeStyle(cols[2]);
+        }
+
+        students.push({
+          id: 'imp_s_' + Date.now() + '_' + idx,
+          name,
+          gender,
+          level: level.slice(0, 2),
+          style,
+          track,
+          turns: 0,
+          stretches: 0
+        });
+      });
+      return { cohortName: null, students, modules: [] };
+    }
+
+    function parseMarkdownTemplate(text) {
+      const lines = text.split(/\r?\n/);
+      let cohortName = null;
+      const students = [];
+      const modules = [];
+
+      let currentSection = '';
+      let currentSubSection = '';
+      let activeMod = null;
+      let activeClueIdx = -1;
+
+      function flushModule() {
+        if (!activeMod || !activeMod.title) return;
+        // Ensure 4 role briefs exist
+        while (activeMod.clues.length < 4) {
+          const letter = ['A', 'B', 'C', 'D'][activeMod.clues.length];
+          activeMod.clues.push({
+            role: 'Role Brief ' + letter + ': Practical Notes',
+            facts: ['Check details with your teammates and compare practical constraints.'],
+            prepPrompt: 'Summarize your main points in everyday English.'
+          });
+        }
+        activeMod.clues.forEach(c => {
+          if (c.facts.length === 0) {
+            c.facts.push('Share your perspective and ask teammates about missing timing or budget details.');
+          }
+        });
+        if (activeMod.phrases.length === 0) {
+          activeMod.phrases = [
+            { comfort: 'I pick Option 1.', stretch: 'Option 1 looks practical for everyone because it fits our main constraints.', fn: 'Giving a clear reason' },
+            { comfort: 'That won\'t work.', stretch: 'That might be tricky on timing—how about adjusting the schedule slightly?', fn: 'Suggesting an alternative' }
+          ];
+        }
+        if (activeMod.twists.length === 0) {
+          activeMod.twists = [
+            'Workplace Update #1: Timing shifted by 30 minutes—check that your group\'s plan still works smoothly.',
+            'Workplace Update #2: Quick handover check—each person summarizes one part of the final agreement.'
+          ];
+        }
+        if (activeMod.options.length === 0) {
+          activeMod.options = ['Option 1: Balanced Schedule Plan', 'Option 2: Split Team Rotation', 'Option 3: Phased Practical Rollout', 'Option 4: Custom Team Compromise'];
+        }
+        modules.push(activeMod);
+        activeMod = null;
+        activeClueIdx = -1;
+      }
+
+      lines.forEach((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        // Top-level ## Section headers
+        if (/^##\s+/i.test(line) && !/^###\s+/i.test(line)) {
+          const h2 = line.replace(/^##\s+/, '').trim().toLowerCase();
+          currentSubSection = '';
+          activeClueIdx = -1;
+          if (h2.includes('cohort')) {
+            currentSection = 'cohort';
+          } else if (h2.includes('student') || h2.includes('roster')) {
+            currentSection = 'roster';
+          } else if (h2.includes('module') || h2.includes('lesson') || h2.includes('unit')) {
+            flushModule();
+            currentSection = 'module';
+            activeMod = {
+              id: 'mod_imp_' + Date.now() + '_' + idx,
+              isCustom: true,
+              title: '',
+              level: 'B1',
+              category: 'Uploaded Workplace Unit',
+              duration: '45 mins',
+              summary: '',
+              consensusGoal: 'Agree on one shared practical plan and check that every role\'s constraints fit.',
+              options: [],
+              phrases: [],
+              clues: [],
+              twists: []
+            };
+          } else {
+            currentSection = '';
+          }
+          return;
+        }
+
+        // ### Sub-section headers inside Lesson Module
+        if (/^###\s+/i.test(line)) {
+          if (!activeMod) return;
+          const h3 = line.replace(/^###\s+/, '').trim();
+          const h3Low = h3.toLowerCase();
+          if (h3Low.includes('phrase') || h3Low.includes('upgrade')) {
+            currentSubSection = 'phrases';
+            activeClueIdx = -1;
+          } else if (h3Low.includes('role') || h3Low.includes('brief') || h3Low.includes('clue') || h3Low.includes('card')) {
+            currentSubSection = 'clue';
+            activeMod.clues.push({
+              role: h3,
+              facts: [],
+              prepPrompt: 'Explain these practical points in your own words without showing your screen.'
+            });
+            activeClueIdx = activeMod.clues.length - 1;
+          } else if (h3Low.includes('update') || h3Low.includes('follow-up') || h3Low.includes('twist')) {
+            currentSubSection = 'twists';
+            activeClueIdx = -1;
+          }
+          return;
+        }
+
+        // Bullet items `- ...` or `* ...`
+        if (/^[-*]\s+/.test(line)) {
+          const item = line.replace(/^[-*]\s+/, '').trim();
+          if (item.startsWith('`')) return; // Skip format instruction bullets
+
+          if (currentSection === 'cohort') {
+            const m = item.match(/^cohort\s*name\s*:\s*(.+)$/i);
+            if (m) cohortName = m[1].trim();
+          } else if (currentSection === 'roster' && item.includes('|')) {
+            const parts = item.split('|').map(s => s.trim());
+            if (parts[0] && !/^name$/i.test(parts[0])) {
+              students.push({
+                id: 'st_md_' + Date.now() + '_' + idx,
+                name: parts[0],
+                gender: parts[1] || 'Student',
+                level: normalizeLevel(parts[2] || 'B1').slice(0, 2),
+                style: normalizeStyle(parts[3] || 'Comfort-Zone'),
+                track: parts[4] || 'Vocational',
+                turns: 0,
+                stretches: 0
+              });
+            }
+          } else if (currentSection === 'module' && activeMod) {
+            if (!currentSubSection) {
+              const kv = item.match(/^([^:]+):\s*(.+)$/);
+              if (kv) {
+                const k = kv[1].trim().toLowerCase();
+                const v = kv[2].trim();
+                if (k.includes('title')) activeMod.title = v;
+                else if (k.includes('cefr') || k.includes('level') || k.includes('band')) activeMod.level = v;
+                else if (k.includes('category') || k.includes('track')) activeMod.category = v;
+                else if (k.includes('duration') || k.includes('time')) activeMod.duration = v;
+                else if (k.includes('situation') || k.includes('summary')) activeMod.summary = v;
+                else if (k.includes('goal') || k.includes('consensus')) activeMod.consensusGoal = v;
+                else if (k.includes('option')) {
+                  activeMod.options = v.split('|').map(o => o.trim()).filter(Boolean);
+                }
+              }
+            } else if (currentSubSection === 'phrases' && item.includes('->')) {
+              const [left, rightFull] = item.split('->');
+              const [stretchPart, fnPart] = (rightFull || '').split('|');
+              if (left && stretchPart) {
+                activeMod.phrases.push({
+                  comfort: left.trim(),
+                  stretch: stretchPart.trim(),
+                  fn: (fnPart || 'Everyday upgrade').trim()
+                });
+              }
+            } else if (currentSubSection === 'clue' && activeClueIdx >= 0) {
+              const clueObj = activeMod.clues[activeClueIdx];
+              if (/^prep\s*tip\s*:/i.test(item)) {
+                clueObj.prepPrompt = item.replace(/^prep\s*tip\s*:\s*/i, '').trim();
+              } else {
+                clueObj.facts.push(item.replace(/^fact\s*:\s*/i, '').trim());
+              }
+            } else if (currentSubSection === 'twists') {
+              activeMod.twists.push(item.replace(/^update\s*\d*\s*:\s*/i, 'Workplace Update: ').trim());
+            }
+          }
+        }
+      });
+
+      flushModule();
+      return { cohortName, students, modules };
+    }
+
+    function applyImportedContent(rawText, fileName) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) {
+        showToast('Nothing to import—choose a file or paste template text first.');
+        return;
+      }
+
+      const importRoster = document.getElementById('import-opt-roster').checked;
+      const replaceModules = document.getElementById('import-opt-replace-modules').checked;
+
+      let parsed = { cohortName: null, students: [], modules: [] };
+      const lowerName = String(fileName || '').toLowerCase();
+
+      try {
+        if (lowerName.endsWith('.json') || trimmed.startsWith('{')) {
+          const j = JSON.parse(trimmed);
+          parsed.cohortName = j.cohortName || null;
+          parsed.students = Array.isArray(j.students) ? j.students : [];
+          parsed.modules = Array.isArray(j.modules) ? j.modules : [];
+        } else if (lowerName.endsWith('.csv') || (!trimmed.includes('##') && trimmed.split(/\r?\n/)[0].includes(','))) {
+          parsed = parseCsvRoster(trimmed);
+        } else {
+          parsed = parseMarkdownTemplate(trimmed);
+          if (parsed.students.length === 0 && parsed.modules.length === 0 && trimmed.includes('|')) {
+            parsed = parseCsvRoster(trimmed);
+          }
+        }
+      } catch (err) {
+        showToast('Could not parse file—check template headings or JSON syntax.');
+        return;
+      }
+
+      if (parsed.students.length === 0 && parsed.modules.length === 0) {
+        showToast('No students or lesson modules found. Load the sample template to check formatting.');
+        return;
+      }
+
+      if (parsed.cohortName) {
+        state.cohortName = parsed.cohortName;
+      }
+      if (importRoster && parsed.students.length >= 2) {
+        state.students = parsed.students;
+        state.pairHistory = {};
+      }
+      if (parsed.modules.length > 0) {
+        if (replaceModules) {
+          state.modules = parsed.modules;
+        } else {
+          state.modules = [...parsed.modules, ...state.modules];
+        }
+        state.activeModuleId = parsed.modules[0].id;
+      }
+
+      state.activeStage = 1;
+      state.activeTwist = null;
+      state.revealedClues = {};
+      state.groupDecisions = {};
+      buildExpertPods();
+      state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+      savePersistedData();
+
+      const statusBox = document.getElementById('import-status-box');
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `
+        <p class="font-bold">Template Imported Successfully</p>
+        <p>Cohort: <strong>${escapeHtml(state.cohortName)}</strong> • Students active: <strong>${state.students.length}</strong> • Units imported: <strong>${parsed.modules.length}</strong></p>
+      `;
+
+      playChime('done');
+      showToast('Imported ' + (parsed.modules.length ? parsed.modules.length + ' unit(s) ' : '') + (parsed.students.length ? '& ' + parsed.students.length + ' students!' : ''));
+      renderAll();
+    }
+
+    function triggerDownload(filename, content, mime) {
+      try {
+        const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 150);
+        showToast('Downloaded ' + filename);
+      } catch (err) {
+        showToast('Download unavailable—copy from the template editor instead.');
+      }
+    }
+
+    // =========================================================================
+    // 4. SYNTHESIZED WEB AUDIO & SPEECH SYNTHESIS
+    // =========================================================================
+    let audioCtx = null;
+    function playChime(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'token') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.11);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (kind === 'twist') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(392, now);
+          osc.frequency.setValueAtTime(523.25, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (kind === 'done') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.12);
+          osc.frequency.setValueAtTime(783.99, now + 0.24);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.47);
+        }
+      } catch (err) {
+        // Audio unsupported
+      }
+    }
+
+    function speakPhrase(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.97;
+          utter.lang = 'en-US';
+          window.speechSynthesis.speak(utter);
+          showToast('Playing everyday spoken model');
+        } else {
+          showToast('Speech audio unavailable in this browser');
+        }
+      } catch (err) {
+        showToast('Speech audio unavailable');
+      }
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const item = document.createElement('div');
+      item.className = 'bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 transition-opacity duration-300';
+      item.textContent = msg;
+      wrap.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        setTimeout(() => item.remove(), 300);
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 5. SMART CROSS-COHORT MIXING ENGINE
+    // =========================================================================
+    const LEVEL_RANK = { A2: 1, B1: 2, B2: 3, C1: 4 };
+
+    function computeGroupPenalty(group, strategy) {
+      let score = 0;
+      for (let i = 0; i < group.length; i++) {
+        for (let j = i + 1; j < group.length; j++) {
+          const a = group[i];
+          const b = group[j];
+          const prior = state.pairHistory[pairKey(a.id, b.id)] || 0;
+          score += prior * 100;
+
+          if (strategy === 'scaffold') {
+            const diff = Math.abs((LEVEL_RANK[a.level] || 2) - (LEVEL_RANK[b.level] || 2));
+            if (diff === 0) score += 10;
+            if (a.track && b.track && a.track === b.track) score += 12;
+          } else if (strategy === 'energy') {
+            if (a.style === b.style && (a.style === 'Fast-Finisher' || a.style === 'Comfort-Zone')) {
+              score += 25;
+            }
+          }
+        }
+      }
+      return score;
+    }
+
+    function buildSmartGroups(groupSize, strategy, recordHistory) {
+      const list = [...state.students];
+      if (list.length === 0) return [];
+      const targetSize = Math.max(2, Math.min(groupSize, list.length));
+      const numGroups = Math.max(1, Math.ceil(list.length / targetSize));
+
+      let bestCandidate = null;
+      let lowestCost = Infinity;
+
+      for (let trial = 0; trial < 45; trial++) {
+        const pool = [...list].sort(() => Math.random() - 0.5);
+        const buckets = Array.from({ length: numGroups }, () => []);
+
+        for (const student of pool) {
+          let bestIdx = 0;
+          let bestBucketScore = Infinity;
+          for (let b = 0; b < numGroups; b++) {
+            const maxCap = Math.ceil(list.length / numGroups);
+            if (buckets[b].length >= maxCap) continue;
+            const testGroup = [...buckets[b], student];
+            const cost = computeGroupPenalty(testGroup, strategy) + buckets[b].length * 2;
+            if (cost < bestBucketScore) {
+              bestBucketScore = cost;
+              bestIdx = b;
+            }
+          }
+          buckets[bestIdx].push(student);
+        }
+
+        const totalCost = buckets.reduce((acc, g) => acc + computeGroupPenalty(g, strategy), 0);
+        if (totalCost < lowestCost) {
+          lowestCost = totalCost;
+          bestCandidate = buckets.filter(b => b.length > 0);
+        }
+      }
+
+      if (recordHistory && bestCandidate) {
+        bestCandidate.forEach(group => {
+          for (let i = 0; i < group.length; i++) {
+            for (let j = i + 1; j < group.length; j++) {
+              const k = pairKey(group[i].id, group[j].id);
+              state.pairHistory[k] = (state.pairHistory[k] || 0) + 1;
+            }
+          }
+        });
+        savePersistedData();
+      }
+      return bestCandidate || [list];
+    }
+
+    function buildExpertPods() {
+      const buckets = [[], [], [], []];
+      const sorted = [...state.students].sort((a, b) => (LEVEL_RANK[b.level] || 2) - (LEVEL_RANK[a.level] || 2));
+      sorted.forEach((st, idx) => {
+        buckets[idx % 4].push(st);
+      });
+      state.expertGroups = buckets;
+    }
+
+    function calculateMixCoverage() {
+      const n = state.students.length;
+      if (n < 2) return { pct: 0, connected: 0, total: 0 };
+      const totalPossible = (n * (n - 1)) / 2;
+      let connected = 0;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if ((state.pairHistory[pairKey(state.students[i].id, state.students[j].id)] || 0) > 0) {
+            connected++;
+          }
+        }
+      }
+      return { pct: Math.round((connected / totalPossible) * 100), connected, total: totalPossible };
+    }
+
+    // =========================================================================
+    // 6. TIMER CONTROLS
+    // =========================================================================
+    function formatMMSS(sec) {
+      const safe = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    function updateTimerDisplay() {
+      const disp = document.getElementById('global-timer-display');
+      const btn = document.getElementById('btn-timer-toggle');
+      if (disp) disp.textContent = formatMMSS(state.timerSeconds);
+      if (btn) btn.textContent = state.timerRunning ? 'Pause' : 'Start';
+      const sprintClock = document.getElementById('sprint-big-clock');
+      if (sprintClock) sprintClock.textContent = formatMMSS(state.timerSeconds);
+    }
+
+    function stopTimerInterval() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimerInterval();
+        return;
+      }
+      if (state.timerSeconds <= 0) {
+        const stg = STAGE_DEFINITIONS.find(s => s.num === state.activeStage);
+        state.timerSeconds = (stg ? stg.minutes : 5) * 60;
+      }
+      state.timerRunning = true;
+      playChime('token');
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          stopTimerInterval();
+          playChime('done');
+          showToast('Step timer finished—rotate partners or move to next step.');
+        }
+      }, 1000);
+    }
+
+    function setStage(stageNum) {
+      const clamped = Math.max(1, Math.min(5, stageNum));
+      state.activeStage = clamped;
+      stopTimerInterval();
+      const def = STAGE_DEFINITIONS.find(s => s.num === clamped);
+      if (clamped === 5) {
+        const roundMins = state.sprintRound === 1 ? 4 : state.sprintRound === 2 ? 3 : 2;
+        state.timerSeconds = roundMins * 60;
+        if (state.sprintPairs.length === 0) {
+          state.sprintPairs = buildSmartGroups(2, 'fresh', true);
+        }
+      } else {
+        state.timerSeconds = (def ? def.minutes : 5) * 60;
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING
+    // =========================================================================
+    function renderHeaderAndStats() {
+      const mod = getActiveModule();
+      document.getElementById('active-level-badge').textContent = mod.level;
+      document.getElementById('active-cohort-badge').textContent = state.cohortName;
+      document.getElementById('active-lesson-subtitle').textContent = mod.title;
+      document.getElementById('sound-icon-label').textContent = state.soundEnabled ? 'Sound On' : 'Muted';
+
+      const mix = calculateMixCoverage();
+      document.getElementById('header-mix-score').textContent = mix.pct + '% (' + mix.connected + '/' + mix.total + ' Pairs)';
+
+      const totalTurns = state.students.reduce((sum, s) => sum + s.turns, 0);
+      const targetTotal = state.students.length * state.requiredTurnsPerStudent;
+      document.getElementById('header-equity-score').textContent = totalTurns + ' / ' + targetTotal + ' Turns';
+
+      const totalStretches = state.students.reduce((sum, s) => sum + s.stretches, 0);
+      document.getElementById('header-stretch-count').textContent = totalStretches + ' Used';
+
+      const twistBanner = document.getElementById('global-twist-banner');
+      if (state.activeTwist) {
+        twistBanner.classList.remove('hidden');
+        document.getElementById('global-twist-body').textContent = state.activeTwist;
+      } else {
+        twistBanner.classList.add('hidden');
+      }
+
+      ['studio', 'mixer', 'library', 'templates', 'report'].forEach(v => {
+        const tab = document.getElementById('tab-' + v);
+        const sec = document.getElementById('view-' + v);
+        if (state.activeView === v) {
+          tab.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-white text-teal-800 shadow-sm';
+          sec.classList.remove('hidden');
+        } else {
+          tab.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
+          sec.classList.add('hidden');
+        }
+      });
+
+      updateTimerDisplay();
+    }
+
+    function renderStageStepper() {
+      const grid = document.getElementById('stage-stepper-grid');
+      grid.innerHTML = STAGE_DEFINITIONS.map(st => {
+        const isAct = st.num === state.activeStage;
+        const isDone = st.num < state.activeStage;
+        const cls = isAct
+          ? 'border-teal-700 bg-teal-50/90 text-teal-950 ring-2 ring-teal-700/15'
+          : isDone
+            ? 'border-emerald-200 bg-emerald-50/60 text-emerald-900 hover:bg-emerald-50'
+            : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100';
+        return `
+          <button type="button" data-action="goto-stage" data-stage="${st.num}" class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between ${cls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold">${escapeHtml(st.title)}</span>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-white/80 border border-slate-200">${st.minutes}m</span>
+            </div>
+            <span class="text-[11px] mt-1 opacity-85 font-medium">${escapeHtml(st.tag)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGroupParticipationCards(showConsensusControls) {
+      const mod = getActiveModule();
+      const roleLetters = ['Brief A', 'Brief B', 'Brief C', 'Brief D'];
+
+      return state.currentGroups.map((group, gIdx) => {
+        const allMetQuota = group.every(st => {
+          const live = state.students.find(x => x.id === st.id) || st;
+          return live.turns >= state.requiredTurnsPerStudent;
+        });
+        const decision = state.groupDecisions[gIdx] || { choice: mod.options[0], reason: '', locked: false };
+
+        const membersHtml = group.map((st, mIdx) => {
+          const liveSt = state.students.find(x => x.id === st.id) || st;
+          const met = liveSt.turns >= state.requiredTurnsPerStudent;
+          const assignedRole = roleLetters[mIdx % 4];
+          const badgeStyle = liveSt.style === 'Comfort-Zone'
+            ? 'bg-sky-50 text-sky-700 border-sky-200'
+            : liveSt.style === 'Fast-Finisher'
+              ? 'bg-amber-50 text-amber-800 border-amber-200'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+          let dots = '';
+          for (let t = 0; t < state.requiredTurnsPerStudent; t++) {
+            dots += `<span class="inline-block w-2.5 h-2.5 rounded-full ${t < liveSt.turns ? 'bg-teal-600' : 'bg-slate-200'}"></span>`;
+          }
+
+          return `
+            <div class="p-2.5 rounded-xl border ${met ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/70'} flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(liveSt.name)}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-900">${assignedRole}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${badgeStyle}">${escapeHtml(liveSt.level)}</span>
+                  ${liveSt.track ? `<span class="text-[10px] text-slate-500">${escapeHtml(liveSt.track)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <div class="flex items-center gap-1">${dots}</div>
+                  <span class="text-[11px] text-slate-500">${liveSt.turns}/${state.requiredTurnsPerStudent} turns • ${liveSt.stretches} upgrades</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="log-turn" data-student="${liveSt.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold transition">
+                  + Turn
+                </button>
+                <button type="button" data-action="log-stretch" data-student="${liveSt.id}" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-semibold transition" title="Used a full natural sentence upgrade">
+                  + Upgrade
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        let consensusHtml = '';
+        if (showConsensusControls) {
+          const optsHtml = mod.options.map(opt =>
+            `<option value="${escapeHtml(opt)}" ${decision.choice === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+          ).join('');
+
+          consensusHtml = `
+            <div class="mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Shared Table Plan</span>
+                ${allMetQuota
+                  ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Everyone Spoke — Ready!</span>'
+                  : '<span class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Needs ' + state.requiredTurnsPerStudent + ' Turns Each First</span>'}
+              </div>
+              <select data-group-choice="${gIdx}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium bg-white" ${allMetQuota ? '' : 'disabled'}>
+                ${optsHtml}
+              </select>
+              <input type="text" data-group-reason="${gIdx}" value="${escapeHtml(decision.reason)}" placeholder="Main practical details agreed by the table..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" ${allMetQuota ? '' : 'disabled'} />
+              <button type="button" data-action="lock-consensus" data-group="${gIdx}" class="w-full py-1.5 rounded-lg text-xs font-bold transition ${allMetQuota ? (decision.locked ? 'bg-emerald-600 text-white' : 'bg-teal-700 hover:bg-teal-800 text-white') : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                ${decision.locked ? 'Plan Confirmed (Add Workplace Update Below to Extend)' : 'Confirm Table Agreement'}
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-slate-900">Workgroup Table ${gIdx + 1}</h4>
+                <span class="text-[11px] font-medium text-slate-500">${group.length} Trainees • Cross-Mixed</span>
+              </div>
+              <div class="space-y-2">${membersHtml}</div>
+            </div>
+            ${consensusHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStudioStage() {
+      const container = document.getElementById('studio-stage-content');
+      const mod = getActiveModule();
+
+      if (state.activeStage === 1) {
+        const phraseCards = mod.phrases.map((p, idx) => {
+          const pKey = mod.id + '_' + idx;
+          const done = Boolean(state.practicedPhrases[pKey]);
+          return `
+            <div class="bg-white rounded-2xl border ${done ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-50 text-teal-800">${escapeHtml(p.fn)}</span>
+                  <button type="button" data-action="speak-phrase" data-text="${escapeHtml(p.stretch)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    Listen Audio
+                  </button>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+                  <p class="text-[10px] font-bold uppercase text-slate-500">Short Comfort-Zone Reply (Stops Conversation)</p>
+                  <p class="text-xs text-slate-600 line-through mt-0.5">"${escapeHtml(p.comfort)}"</p>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+                  <p class="text-[10px] font-bold uppercase text-teal-800">Natural Everyday Workplace Upgrade</p>
+                  <p class="text-sm font-semibold text-slate-900 mt-0.5">"${escapeHtml(p.stretch)}"</p>
+                </div>
+              </div>
+              <button type="button" data-action="toggle-phrase-practiced" data-key="${pKey}" class="w-full py-1.5 rounded-xl text-xs font-bold transition ${done ? 'bg-emerald-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                ${done ? 'Practised Aloud' : 'Mark Practised Together'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="max-w-3xl space-y-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-300">${escapeHtml(mod.category)} • ${escapeHtml(mod.level)}</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(mod.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(mod.summary)}</p>
+                <div class="pt-2">
+                  <span class="inline-block text-xs font-semibold bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-amber-200">
+                    Shared Group Goal: ${escapeHtml(mod.consensusGoal)}
+                  </span>
+                </div>
+              </div>
+              <button type="button" data-action="next-stage" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition shrink-0">
+                Step 2: Role Prep Groups
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900">Everyday Spoken Upgrades (Quick 5-Minute Warm-Up)</h4>
+              <span class="text-xs text-slate-500">Normal, polite language young colleagues actually use at work</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${phraseCards}</div>
+          </div>
+        `;
+      } else if (state.activeStage === 2) {
+        if (state.expertGroups.length === 0) buildExpertPods();
+        const roleStyles = [
+          'bg-teal-50 text-teal-800 border-teal-200',
+          'bg-emerald-50 text-emerald-800 border-emerald-200',
+          'bg-amber-50 text-amber-900 border-amber-200',
+          'bg-sky-50 text-sky-800 border-sky-200'
+        ];
+
+        const podsHtml = mod.clues.map((clue, idx) => {
+          const members = state.expertGroups[idx] || [];
+          const revealed = Boolean(state.revealedClues['exp_' + idx]);
+          const badgeClasses = roleStyles[idx % 4];
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border ${badgeClasses}">${escapeHtml(clue.role)}</span>
+                  <button type="button" data-action="toggle-clue" data-clue="exp_${idx}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+                    ${revealed ? 'Hide Notes' : 'Show Notes'}
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${members.length > 0
+                    ? members.map(m => `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">${escapeHtml(m.name)} (${escapeHtml(m.level)})</span>`).join('')
+                    : '<span class="text-xs text-slate-400">Add 4+ students in Smart Mixer</span>'}
+                </div>
+                <ul class="space-y-1.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 ${revealed ? 'clue-revealed' : 'clue-blur'}">
+                  ${clue.facts.map(f => `<li class="flex items-start gap-1.5"><span class="font-bold text-teal-700">•</span><span>${escapeHtml(f)}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100 text-xs text-teal-950">
+                <span class="font-bold">Prep Tip:</span> ${escapeHtml(clue.prepPrompt)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Step 2: Same-Role Check-In (8 Minutes)</h3>
+              <p class="text-xs text-slate-500">Students with the same Role Brief check they understand their facts together first so quieter students feel confident before mixing.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="shuffle-experts" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">Reassign Briefs</button>
+              <button type="button" data-action="next-stage" class="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs font-bold text-white">Step 3: Mix into Workgroups</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${podsHtml}</div>
+        `;
+      } else if (state.activeStage === 3) {
+        if (state.currentGroups.length === 0) {
+          state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+        }
+        const secretCardsHtml = mod.clues.map((clue, idx) => {
+          const isOpen = Boolean(state.revealedClues['jig_' + idx]);
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-teal-800">${escapeHtml(clue.role)}</span>
+                <button type="button" data-action="toggle-clue" data-clue="jig_${idx}" class="px-2.5 py-1 rounded-lg ${isOpen ? 'bg-amber-100 text-amber-900' : 'bg-slate-900 text-white'} text-[11px] font-semibold">
+                  ${isOpen ? 'Blur Card Again' : 'Tap to Check Brief'}
+                </button>
+              </div>
+              <div class="${isOpen ? 'clue-revealed' : 'clue-blur'} text-xs text-slate-700 space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                ${clue.facts.map(f => `<p>• ${escapeHtml(f)}</p>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Step 3: Mixed Workgroup Information Exchange (Spoken Only)</h3>
+              <p class="text-xs text-slate-500">Each person holds one quarter of the workplace facts. Explain naturally without reading off screens—everyone logs at least ${state.requiredTurnsPerStudent} turns.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="quick-remix" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold border border-teal-200">
+                Re-Mix New Partners
+              </button>
+              <button type="button" data-action="next-stage" class="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs font-bold text-white">
+                Step 4: Agree on Plan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Active Workgroup Tables &amp; Turn Balance</h4>
+              <div class="grid grid-cols-1 gap-4">${renderGroupParticipationCards(false)}</div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Individual Role Briefs (Blurred Until Tapped)</h4>
+              <div class="space-y-3">${secretCardsHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeStage === 4) {
+        if (state.currentGroups.length === 0) {
+          state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+        }
+        const twistBtns = mod.twists.map((tw, idx) => `
+          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 flex flex-col justify-between gap-2.5">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase text-amber-900">Follow-Up Update #${idx + 1}</span>
+              <p class="text-xs text-slate-800 mt-1 leading-relaxed">${escapeHtml(tw)}</p>
+            </div>
+            <button type="button" data-action="activate-specific-twist" data-twist-idx="${idx}" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+              Send Update #${idx + 1} (+1 Turn Each)
+            </button>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Step 4: Agree on One Practical Plan &amp; Handle Follow-Up Updates</h3>
+                <p class="text-xs text-slate-500">Goal: <span class="font-semibold text-slate-800">${escapeHtml(mod.consensusGoal)}</span></p>
+              </div>
+              <button type="button" data-action="next-stage" class="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs font-bold text-white">
+                Step 5: 4/3/2 Partner Summary
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Table Plan Confirmation (Unlocks Once Everyone Has Spoken)</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${renderGroupParticipationCards(true)}</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Group Finished Early and Stopped Talking? Add a Realistic Workplace Update</h4>
+              <p class="text-xs text-slate-500">Each update adds a practical workplace change and +1 required turn per student so nobody sits back early.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">${twistBtns}</div>
+          </div>
+        `;
+      } else if (state.activeStage === 5) {
+        if (state.sprintPairs.length === 0) {
+          state.sprintPairs = buildSmartGroups(2, 'fresh', true);
+        }
+        const roundSpecs = [
+          { r: 1, mins: 4, label: 'Round 1: 4 Minutes', goal: 'Walk a new partner from another table through what your group decided and why.' },
+          { r: 2, mins: 3, label: 'Round 2: 3 Minutes', goal: 'Switch to a new partner—explain the same plan more smoothly in 3 minutes using 2 Upgrade Phrases.' },
+          { r: 3, mins: 2, label: 'Round 3: 2 Minutes', goal: 'Final partner switch—give a clear, natural 2-minute workplace handover summary.' }
+        ];
+        const activeSpec = roundSpecs.find(x => x.r === state.sprintRound) || roundSpecs[0];
+
+        const pairsHtml = state.sprintPairs.map((pair, idx) => `
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-teal-700">Pair Station ${idx + 1}</span>
+              <p class="text-sm font-bold text-slate-900 mt-0.5">${pair.map(p => escapeHtml(p.name) + ' (' + escapeHtml(p.level) + ')').join('  ⇄  ')}</p>
+            </div>
+            <div class="flex items-center gap-1">
+              ${pair.map(p => `<button type="button" data-action="log-stretch" data-student="${p.id}" class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-semibold">+ ${escapeHtml(p.name)} Upgrade</button>`).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white rounded-2xl p-6 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">4/3/2 Spoken Fluency Rotation</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(activeSpec.label)}</h3>
+              <p class="text-sm text-slate-200">${escapeHtml(activeSpec.goal)}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${roundSpecs.map(rs => `
+                  <button type="button" data-action="set-sprint-round" data-round="${rs.r}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.sprintRound === rs.r ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 hover:bg-white/20 text-white'}">
+                    ${rs.mins}:00 Round (New Partner)
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-white/10 border border-white/15 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-xs uppercase tracking-wider text-teal-200 font-semibold">Round Timer</p>
+              <p id="sprint-big-clock" class="text-4xl sm:text-5xl font-mono font-extrabold tracking-tight">${formatMMSS(state.timerSeconds)}</p>
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" data-action="toggle-timer" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                  ${state.timerRunning ? 'Pause Timer' : 'Start Timer'}
+                </button>
+                <button type="button" data-action="rotate-sprint-pairs" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">
+                  New Partner Pairings
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">Cross-Cohort Handover Pairs (No Repeated Partners)</h4>
+              <button type="button" data-action="switch-view" data-view="report" class="text-xs font-bold text-teal-700 hover:text-teal-900">Open Session Report →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${pairsHtml}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderMixerView() {
+      const rosterBox = document.getElementById('roster-list-container');
+      rosterBox.innerHTML = state.students.map(st => {
+        const tagCls = st.style === 'Comfort-Zone'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : st.style === 'Fast-Finisher'
+            ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(st.name.slice(0, 2).toUpperCase())}</span>
+              <div class="truncate">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(st.name)}</p>
+                  ${st.gender && st.gender !== 'Student' ? `<span class="text-[10px] text-slate-400">(${escapeHtml(st.gender.slice(0, 1))})</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(st.level)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${tagCls}">${escapeHtml(st.style)}</span>
+                  ${st.track ? `<span class="text-[10px] text-slate-500">${escapeHtml(st.track)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <button type="button" data-action="remove-student" data-student="${st.id}" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">
+              Remove
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (state.currentGroups.length === 0) {
+        state.currentGroups = buildSmartGroups(4, 'scaffold', false);
+      }
+
+      const groupsBox = document.getElementById('mixer-generated-groups');
+      groupsBox.innerHTML = state.currentGroups.map((grp, idx) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-900">Workgroup ${idx + 1}</span>
+            <span class="text-[11px] text-slate-500">${grp.length} trainees</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${grp.map((m, rIdx) => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-sm">${escapeHtml(m.name)} <span class="text-[10px] text-teal-700 font-bold">(Brief ${['A','B','C','D'][rIdx % 4]})</span></span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const matrixWrap = document.getElementById('pairwise-matrix-wrap');
+      const studs = state.students;
+      const headerCols = studs.map(s => `<th class="p-1.5 text-[10px] font-bold text-slate-600 text-center">${escapeHtml(s.name.slice(0, 5))}</th>`).join('');
+      const rows = studs.map(r => {
+        const cells = studs.map(c => {
+          if (r.id === c.id) {
+            return `<td class="p-1.5 text-center bg-slate-100 text-slate-300 text-[10px]">—</td>`;
+          }
+          const count = state.pairHistory[pairKey(r.id, c.id)] || 0;
+          const cellCls = count === 0
+            ? 'bg-slate-50 text-slate-400'
+            : count === 1
+              ? 'bg-emerald-100 text-emerald-800 font-bold'
+              : 'bg-amber-100 text-amber-900 font-bold';
+          return `<td class="p-1.5 text-center border border-slate-100 text-[11px] rounded ${cellCls}">${count === 0 ? '0' : count + 'x'}</td>`;
+        }).join('');
+        return `<tr><td class="p-1.5 text-[11px] font-bold text-slate-700 whitespace-nowrap">${escapeHtml(r.name)}</td>${cells}</tr>`;
+      }).join('');
+
+      matrixWrap.innerHTML = `
+        <table class="w-full border-collapse">
+          <thead><tr><th class="p-1.5 text-left text-[10px] text-slate-400">Trainee</th>${headerCols}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderLibraryView() {
+      const grid = document.getElementById('library-cards-grid');
+      const filtered = state.modules.filter(m => state.libraryFilter === 'ALL' || m.level === state.libraryFilter);
+
+      grid.innerHTML = filtered.map(mod => {
+        const isCurrent = mod.id === state.activeModuleId;
+        return `
+          <div class="bg-white rounded-2xl border ${isCurrent ? 'border-teal-700 ring-2 ring-teal-700/15' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(mod.level)}</span>
+                <span class="text-xs text-slate-500 font-medium">${escapeHtml(mod.duration || '45 mins')}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(mod.title)}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(mod.summary)}</p>
+              <div class="pt-1 flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">4 Role Briefs</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-medium">${mod.phrases.length} Everyday Upgrades</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 font-medium">${mod.twists.length} Follow-Up Updates</span>
+              </div>
+            </div>
+            <button type="button" data-action="select-module" data-module="${mod.id}" class="w-full py-2.5 rounded-xl text-xs font-bold transition ${isCurrent ? 'bg-emerald-600 text-white' : 'bg-slate-900 hover:bg-teal-700 text-white'}">
+              ${isCurrent ? 'Active in Live Studio' : 'Open Unit in Live Studio'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTemplatesView() {
+      const listEl = document.getElementById('saved-cohorts-list');
+      if (!listEl) return;
+      if (state.savedCohorts.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 italic p-2">No saved class snapshots yet. Save your current cohort above to switch between classes.</p>`;
+        return;
+      }
+      listEl.innerHTML = state.savedCohorts.map((snap, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(snap.name)}</p>
+            <p class="text-[11px] text-slate-500">${snap.students.length} students • ${Object.keys(snap.pairHistory || {}).length} pairs logged</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-action="load-cohort-snapshot" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-bold">Load</button>
+            <button type="button" data-action="delete-cohort-snapshot" data-idx="${idx}" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-semibold">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReportView() {
+      const totalTurns = state.students.reduce((acc, s) => acc + s.turns, 0);
+      const totalStretch = state.students.reduce((acc, s) => acc + s.stretches, 0);
+      const mix = calculateMixCoverage();
+
+      document.getElementById('stat-total-turns').textContent = String(totalTurns);
+      document.getElementById('stat-stretch-used').textContent = String(totalStretch);
+      document.getElementById('stat-mix-coverage').textContent = mix.pct + '%';
+      document.getElementById('stat-twists-survived').textContent = String(state.twistsTriggeredCount);
+
+      const barsWrap = document.getElementById('report-student-bars');
+      const maxTurns = Math.max(state.requiredTurnsPerStudent, ...state.students.map(s => s.turns), 1);
+
+      barsWrap.innerHTML = state.students.map(st => {
+        const pct = Math.min(100, Math.round((st.turns / maxTurns) * 100));
+        const needsNudge = st.turns < state.requiredTurnsPerStudent;
+        return `
+          <div class="p-3 rounded-xl border ${needsNudge ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60'} space-y-1.5">
+            <div class="flex items-center justify-between text-xs flex-wrap gap-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${escapeHtml(st.name)}</span>
+                <span class="text-[11px] text-slate-500">(${escapeHtml(st.level)} • ${escapeHtml(st.track || 'Vocational')} • ${escapeHtml(st.style)})</span>
+              </div>
+              <span class="font-semibold ${needsNudge ? 'text-amber-800' : 'text-emerald-700'}">
+                ${st.turns} turns • ${st.stretches} upgrades ${needsNudge ? '— Bring in next' : '— On track'}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full ${needsNudge ? 'bg-amber-500' : 'bg-teal-600'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const mod = getActiveModule();
+      const summaryLines = [
+        'SESSION RECAP — ' + state.cohortName,
+        'Unit: ' + mod.title + ' (' + mod.level + ')',
+        '• Peer Mixing: ' + mix.pct + '% of classmate pairs worked together today',
+        '• Spoken Contributions: ' + totalTurns + ' turns & ' + totalStretch + ' everyday phrase upgrades',
+        '• Workplace Updates Handled: ' + state.twistsTriggeredCount,
+        '',
+        'TRAINEE PARTICIPATION:',
+        ...state.students.map(s => '• ' + s.name + ' (' + (s.track || 'Vocational') + '): ' + s.turns + ' turns, ' + s.stretches + ' upgrades'),
+        '',
+        'PRACTICAL FOLLOW-UP (60-SECOND VOICE NOTE):',
+        'Send a relaxed 60-second voice note summarizing what your table agreed on today using two of our everyday workplace phrases.'
+      ];
+      document.getElementById('report-summary-text').value = summaryLines.join('\n');
+    }
+
+    function renderAll() {
+      renderHeaderAndStats();
+      renderStageStepper();
+      renderStudioStage();
+      renderMixerView();
+      renderLibraryView();
+      renderTemplatesView();
+      renderReportView();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE EVENT HANDLERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'switch-view') {
+        state.activeView = btn.dataset.view || 'studio';
+        renderAll();
+      } else if (action === 'goto-stage') {
+        setStage(Number(btn.dataset.stage || 1));
+      } else if (action === 'prev-stage') {
+        setStage(state.activeStage - 1);
+      } else if (action === 'next-stage') {
+        setStage(state.activeStage + 1);
+      } else if (action === 'toggle-timer') {
+        toggleTimer();
+      } else if (action === 'reset-timer') {
+        stopTimerInterval();
+        const def = STAGE_DEFINITIONS.find(s => s.num === state.activeStage);
+        state.timerSeconds = (def ? def.minutes : 5) * 60;
+        updateTimerDisplay();
+      } else if (action === 'toggle-sound') {
+        state.soundEnabled = !state.soundEnabled;
+        renderHeaderAndStats();
+        showToast(state.soundEnabled ? 'Audio chimes enabled' : 'Audio chimes muted');
+      } else if (action === 'speak-phrase') {
+        speakPhrase(btn.dataset.text || '');
+      } else if (action === 'toggle-phrase-practiced') {
+        const k = btn.dataset.key;
+        state.practicedPhrases[k] = !state.practicedPhrases[k];
+        playChime('token');
+        renderStudioStage();
+      } else if (action === 'toggle-clue') {
+        const cKey = btn.dataset.clue;
+        state.revealedClues[cKey] = !state.revealedClues[cKey];
+        renderStudioStage();
+      } else if (action === 'shuffle-experts') {
+        state.students.sort(() => Math.random() - 0.5);
+        buildExpertPods();
+        showToast('Role briefs reassigned across students');
+        renderAll();
+      } else if (action === 'quick-remix') {
+        state.currentGroups = buildSmartGroups(4, 'fresh', true);
+        playChime('done');
+        showToast('New workgroups created with non-repeat classmates!');
+        renderAll();
+      } else if (action === 'generate-smart-groups') {
+        const strat = document.getElementById('mixer-strategy-select').value;
+        const sz = Number(document.getElementById('mixer-size-select').value || 4);
+        state.currentGroups = buildSmartGroups(sz, strat, true);
+        playChime('done');
+        showToast('Smart workgroups generated and logged to mixing grid');
+        renderAll();
+      } else if (action === 'reset-mix-history') {
+        state.pairHistory = {};
+        savePersistedData();
+        showToast('Mixing grid cleared for a fresh term');
+        renderAll();
+      } else if (action === 'log-turn') {
+        const st = state.students.find(s => s.id === btn.dataset.student);
+        if (st) {
+          st.turns += 1;
+          playChime('token');
+          savePersistedData();
+          renderAll();
+        }
+      } else if (action === 'log-stretch') {
+        const st = state.students.find(s => s.id === btn.dataset.student);
+        if (st) {
+          st.turns += 1;
+          st.stretches += 1;
+          playChime('done');
+          showToast(st.name + ' used a natural workplace phrase upgrade!');
+          savePersistedData();
+          renderAll();
+        }
+      } else if (action === 'lock-consensus') {
+        const gIdx = Number(btn.dataset.group || 0);
+        const grp = state.currentGroups[gIdx] || [];
+        const allReady = grp.every(m => {
+          const live = state.students.find(x => x.id === m.id) || m;
+          return live.turns >= state.requiredTurnsPerStudent;
+        });
+        if (!allReady) {
+          showToast('Every table member needs ' + state.requiredTurnsPerStudent + ' turns before confirming the plan.');
+          return;
+        }
+        const cur = state.groupDecisions[gIdx] || { choice: getActiveModule().options[0], reason: '', locked: false };
+        cur.locked = !cur.locked;
+        state.groupDecisions[gIdx] = cur;
+        playChime('done');
+        showToast(cur.locked ? 'Table ' + (gIdx + 1) + ' plan confirmed! Add a Follow-Up Update if they finished early.' : 'Plan unlocked for adjustments');
+        renderStudioStage();
+      } else if (action === 'trigger-random-twist') {
+        const mod = getActiveModule();
+        const twist = mod.twists[state.twistsTriggeredCount % mod.twists.length];
+        state.activeTwist = twist;
+        state.twistsTriggeredCount += 1;
+        state.requiredTurnsPerStudent += 1;
+        Object.keys(state.groupDecisions).forEach(k => {
+          state.groupDecisions[k].locked = false;
+        });
+        playChime('twist');
+        showToast('Workplace Update added—everyone takes +1 turn to adjust the plan.');
+        renderAll();
+      } else if (action === 'activate-specific-twist') {
+        const mod = getActiveModule();
+        const idx = Number(btn.dataset.twistIdx || 0);
+        state.activeTwist = mod.twists[idx] || mod.twists[0];
+        state.twistsTriggeredCount += 1;
+        state.requiredTurnsPerStudent += 1;
+        Object.keys(state.groupDecisions).forEach(k => {
+          state.groupDecisions[k].locked = false;
+        });
+        playChime('twist');
+        showToast('Follow-Up Update #' + (idx + 1) + ' active!');
+        renderAll();
+      } else if (action === 'dismiss-twist') {
+        state.activeTwist = null;
+        renderHeaderAndStats();
+      } else if (action === 'set-sprint-round') {
+        const r = Number(btn.dataset.round || 1);
+        state.sprintRound = r;
+        stopTimerInterval();
+        state.timerSeconds = (r === 1 ? 4 : r === 2 ? 3 : 2) * 60;
+        state.sprintPairs = buildSmartGroups(2, 'fresh', true);
+        playChime('done');
+        showToast('Round ' + r + ' set with new cross-group partners');
+        renderAll();
+      } else if (action === 'rotate-sprint-pairs') {
+        state.sprintPairs = buildSmartGroups(2, 'fresh', true);
+        playChime('token');
+        showToast('Switched to new non-repeat partners');
+        renderAll();
+      } else if (action === 'add-student') {
+        const nameInput = document.getElementById('new-student-name');
+        const trackInput = document.getElementById('new-student-track');
+        const name = (nameInput.value || '').trim();
+        if (!name) {
+          showToast('Enter a student name first');
+          return;
+        }
+        const gender = document.getElementById('new-student-gender').value;
+        const level = document.getElementById('new-student-level').value;
+        const style = document.getElementById('new-student-style').value;
+        const track = (trackInput.value || '').trim() || 'Vocational';
+        state.students.push({
+          id: 'st_' + Date.now(),
+          name,
+          gender,
+          level,
+          style,
+          track,
+          turns: 0,
+          stretches: 0
+        });
+        nameInput.value = '';
+        trackInput.value = '';
+        buildExpertPods();
+        state.currentGroups = buildSmartGroups(4, 'scaffold', false);
+        savePersistedData();
+        showToast('Added ' + name + ' to cohort');
+        renderAll();
+      } else if (action === 'remove-student') {
+        if (state.students.length <= 2) {
+          showToast('Keep at least 2 students in the cohort');
+          return;
+        }
+        state.students = state.students.filter(s => s.id !== btn.dataset.student);
+        buildExpertPods();
+        state.currentGroups = buildSmartGroups(4, 'scaffold', false);
+        savePersistedData();
+        renderAll();
+      } else if (action === 'load-preset-roster') {
+        const sz = Number(btn.dataset.size || 8);
+        state.students = structuredClone(PRESET_ROSTERS[sz] || PRESET_ROSTERS[8]);
+        state.pairHistory = {};
+        state.requiredTurnsPerStudent = 3;
+        buildExpertPods();
+        state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+        savePersistedData();
+        showToast('Loaded ' + sz + '-trainee vocational cohort');
+        renderAll();
+      } else if (action === 'select-module') {
+        state.activeModuleId = btn.dataset.module;
+        state.activeView = 'studio';
+        state.activeStage = 1;
+        state.activeTwist = null;
+        state.revealedClues = {};
+        state.groupDecisions = {};
+        stopTimerInterval();
+        state.timerSeconds = 300;
+        buildExpertPods();
+        playChime('done');
+        showToast('Opened unit: ' + getActiveModule().title);
+        renderAll();
+      } else if (action === 'open-custom-modal') {
+        document.getElementById('custom-lesson-modal').classList.remove('hidden');
+      } else if (action === 'close-custom-modal') {
+        document.getElementById('custom-lesson-modal').classList.add('hidden');
+      } else if (action === 'save-custom-lesson') {
+        const title = document.getElementById('custom-title').value.trim();
+        const level = document.getElementById('custom-level').value;
+        const goal = document.getElementById('custom-goal').value.trim();
+        const cA = document.getElementById('custom-clue-a').value.trim();
+        const cB = document.getElementById('custom-clue-b').value.trim();
+        const cC = document.getElementById('custom-clue-c').value.trim();
+        const cD = document.getElementById('custom-clue-d').value.trim();
+        const t1 = document.getElementById('custom-twist-1').value.trim();
+        const t2 = document.getElementById('custom-twist-2').value.trim();
+
+        if (!title || !goal || !cA || !cB) {
+          showToast('Fill in Unit Title, Goal, and at least Briefs A & B');
+          return;
+        }
+
+        const newMod = {
+          id: 'custom_' + Date.now(),
+          isCustom: true,
+          title,
+          level,
+          category: 'Custom Vocational Unit',
+          duration: '45 mins',
+          summary: goal,
+          consensusGoal: goal,
+          options: ['Option 1: Main Practical Plan', 'Option 2: Split Schedule / Shared Cost', 'Option 3: Step-by-Step Trial', 'Option 4: Team Compromise'],
+          phrases: [
+            { comfort: 'Option 1 is fine.', stretch: 'Option 1 looks like the most practical fit once we factor everyone\'s notes in.', fn: 'Explaining choices naturally' },
+            { comfort: 'No, too hard.', stretch: 'That could be tricky on timing—what if we adjust how we split the tasks?', fn: 'Polite everyday pushback' },
+            { comfort: 'What\'s yours?', stretch: 'Did your brief mention anything about timing or practical limits on your side?', fn: 'Asking follow-up questions' },
+            { comfort: 'We\'re done.', stretch: 'Before we finish up, let\'s check that everyone\'s part works smoothly together.', fn: 'Checking details before stopping' }
+          ],
+          clues: [
+            { role: 'Role Brief A', facts: [cA], prepPrompt: 'Explain your main points in everyday English.' },
+            { role: 'Role Brief B', facts: [cB], prepPrompt: 'Explain your main points in everyday English.' },
+            { role: 'Role Brief C', facts: [cC || 'Check practical timing and resources with your teammates.'], prepPrompt: 'Check timing and practical details.' },
+            { role: 'Role Brief D', facts: [cD || 'Make sure the final plan works fairly for everyone involved.'], prepPrompt: 'Check fairness and handover.' }
+          ],
+          twists: [
+            t1 || 'Workplace Update #1: Schedule shifted by 30 minutes—check if your plan still holds up.',
+            t2 || 'Workplace Update #2: Resources tightened slightly—agree on one small practical adjustment.',
+            'Workplace Update #3: Quick check—each person summarizes a teammate\'s key point in 30 seconds.'
+          ]
+        };
+
+        state.modules.unshift(newMod);
+        state.activeModuleId = newMod.id;
+        state.activeView = 'studio';
+        state.activeStage = 1;
+        document.getElementById('custom-lesson-modal').classList.add('hidden');
+        savePersistedData();
+        playChime('done');
+        showToast('Saved and opened unit!');
+        renderAll();
+      } else if (action === 'trigger-file-picker') {
+        document.getElementById('template-file-input').click();
+      } else if (action === 'load-sample-into-editor') {
+        document.getElementById('paste-template-area').value = SAMPLE_TEMPLATE_MD;
+        showToast('Loaded sample template into editor—edit and click Import!');
+      } else if (action === 'import-pasted-template') {
+        const txt = document.getElementById('paste-template-area').value;
+        applyImportedContent(txt, 'pasted_template.md');
+      } else if (action === 'download-md-template') {
+        triggerDownload('vocational_group_template.md', SAMPLE_TEMPLATE_MD, 'text/markdown;charset=utf-8');
+      } else if (action === 'download-csv-template') {
+        const csv = [
+          'Name,Gender,Level,Habit,Track',
+          'Tariq,Male,B1,Fast-Finisher,Electrical Tech',
+          'Noura,Female,B1,Comfort-Zone,Healthcare Admin',
+          'Sami,Male,B2,Fast-Finisher,IT Support',
+          'Lina,Female,A2,Comfort-Zone,Hospitality',
+          'Yousef,Male,A2,Comfort-Zone,Automotive',
+          'Reem,Female,B2,Connector,Digital Media',
+          'Kareem,Male,B1,Comfort-Zone,Business Ops',
+          'Maya,Female,B1,Connector,Retail Mgmt'
+        ].join('\n');
+        triggerDownload('vocational_roster_template.csv', csv, 'text/csv;charset=utf-8');
+      } else if (action === 'export-json-pack') {
+        const pack = JSON.stringify({
+          cohortName: state.cohortName,
+          students: state.students,
+          modules: state.modules
+        }, null, 2);
+        triggerDownload('workready_course_pack.json', pack, 'application/json;charset=utf-8');
+      } else if (action === 'save-cohort-snapshot') {
+        const inp = document.getElementById('save-cohort-name-input');
+        const name = (inp.value || '').trim() || state.cohortName;
+        state.cohortName = name;
+        state.savedCohorts.unshift({
+          name,
+          students: structuredClone(state.students),
+          pairHistory: structuredClone(state.pairHistory)
+        });
+        inp.value = '';
+        savePersistedData();
+        showToast('Saved cohort profile: ' + name);
+        renderAll();
+      } else if (action === 'load-cohort-snapshot') {
+        const snap = state.savedCohorts[Number(btn.dataset.idx || 0)];
+        if (snap) {
+          state.cohortName = snap.name;
+          state.students = structuredClone(snap.students);
+          state.pairHistory = structuredClone(snap.pairHistory || {});
+          buildExpertPods();
+          state.currentGroups = buildSmartGroups(4, 'scaffold', false);
+          savePersistedData();
+          showToast('Switched to cohort: ' + snap.name);
+          renderAll();
+        }
+      } else if (action === 'delete-cohort-snapshot') {
+        const idx = Number(btn.dataset.idx || 0);
+        state.savedCohorts.splice(idx, 1);
+        savePersistedData();
+        renderTemplatesView();
+      } else if (action === 'reset-factory-defaults') {
+        state.cohortName = 'Vocational Cohort (Age ~20)';
+        state.modules = structuredClone(DEFAULT_MODULES);
+        state.students = structuredClone(PRESET_ROSTERS[8]);
+        state.activeModuleId = state.modules[0].id;
+        state.pairHistory = {};
+        state.requiredTurnsPerStudent = 3;
+        buildExpertPods();
+        state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+        savePersistedData();
+        showToast('Restored built-in vocational modules & starter cohort');
+        renderAll();
+      } else if (action === 'reset-session-scores') {
+        state.students.forEach(s => { s.turns = 0; s.stretches = 0; });
+        state.twistsTriggeredCount = 0;
+        state.requiredTurnsPerStudent = 3;
+        state.activeTwist = null;
+        savePersistedData();
+        showToast('Session counters reset');
+        renderAll();
+      } else if (action === 'copy-report') {
+        const box = document.getElementById('report-summary-text');
+        const text = box.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Copied session summary!');
+          }).catch(() => {
+            box.select();
+            document.execCommand('copy');
+            showToast('Copied session summary!');
+          });
+        } else {
+          box.select();
+          document.execCommand('copy');
+          showToast('Copied session summary!');
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'library-level-filter') {
+        state.libraryFilter = e.target.value;
+        renderLibraryView();
+      } else if (e.target.id === 'template-file-input') {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const content = String(ev.target.result || '');
+          document.getElementById('paste-template-area').value = content;
+          applyImportedContent(content, file.name);
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      } else if (e.target.dataset.groupChoice !== undefined) {
+        const idx = Number(e.target.dataset.groupChoice);
+        state.groupDecisions[idx] = state.groupDecisions[idx] || { choice: '', reason: '', locked: false };
+        state.groupDecisions[idx].choice = e.target.value;
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.dataset.groupReason !== undefined) {
+        const idx = Number(e.target.dataset.groupReason);
+        state.groupDecisions[idx] = state.groupDecisions[idx] || { choice: getActiveModule().options[0], reason: '', locked: false };
+        state.groupDecisions[idx].reason = e.target.value;
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedData();
+      buildExpertPods();
+      if (Object.keys(state.pairHistory).length === 0) {
+        state.currentGroups = buildSmartGroups(4, 'scaffold', true);
+      } else {
+        state.currentGroups = buildSmartGroups(4, 'scaffold', false);
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>
